@@ -572,4 +572,45 @@ public sealed class ConfigurationFormatTests
             }
         }
     }
+
+    [TestMethod]
+    public void BundledSettings_DefaultTheErrorRateCeilingTo25()
+    {
+        var paths = Substitute.For<IAppPaths>();
+        paths.UserConfigPaths.Returns(new List<string>());
+        var configuration = new ConfigurationStore(paths, Substitute.For<ILogger<ConfigurationStore>>()).Load();
+
+        Assert.AreEqual(25d, configuration.UiPreferences.ErrorRateCeilingPercent);
+    }
+
+    [TestMethod]
+    public void ErrorRateCeiling_RoundTripsThroughTheSettingsFile()
+    {
+        var configuration = new AppConfiguration { UiPreferences = new UiPreferences { ErrorRateCeilingPercent = 60 } };
+
+        var read = PromptuariumSerializer.Deserialize<AppConfiguration>(
+            PromptuariumSerializer.Serialize(configuration, ConfigurationFormat.Options), ConfigurationFormat.Options)!;
+
+        Assert.AreEqual(60d, read.UiPreferences.ErrorRateCeilingPercent);
+    }
+
+    [TestMethod]
+    public void EnsureValid_FullConfigurationAndBundledFile_Pass()
+    {
+        var paths = Substitute.For<IAppPaths>();
+        paths.UserConfigPaths.Returns(new List<string>());
+        var configuration = new ConfigurationStore(paths, Substitute.For<ILogger<ConfigurationStore>>()).Load();
+
+        ConfigurationFormat.EnsureValid(PromptuariumSerializer.Serialize(configuration, ConfigurationFormat.Options));
+        ConfigurationFormat.EnsureValid(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, ConfigurationPaths.SettingsFileName)));
+    }
+
+    [TestMethod]
+    public void EnsureValid_DamagedFile_ThrowsInvalidData()
+    {
+        var bytes = PromptuariumSerializer.Serialize(new AppConfiguration(), ConfigurationFormat.Options);
+
+        Assert.ThrowsExactly<InvalidDataException>(() => ConfigurationFormat.EnsureValid(bytes[..(bytes.Length / 2)]));
+        Assert.ThrowsExactly<InvalidDataException>(() => ConfigurationFormat.EnsureValid([1, 2, 3]));
+    }
 }

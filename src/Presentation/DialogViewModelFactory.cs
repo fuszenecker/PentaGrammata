@@ -95,7 +95,9 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
 
     public TrendsDialogViewModel CreateTrends()
     {
-        return new TrendsDialogViewModel(_statisticsService, _statisticsExporter, _trendsCsvExportService, _uiDispatcher);
+        return new TrendsDialogViewModel(
+            _statisticsService, _statisticsExporter, _trendsCsvExportService, _uiDispatcher,
+            _configurationService.Current.UiPreferences.ErrorRateCeilingPercent);
     }
 
     public ConfusionsDialogViewModel CreateConfusions()

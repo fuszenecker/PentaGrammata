@@ -66,6 +66,7 @@
                                       ShowLimitSeries="{Binding ShowLimitSeries}"
                                       ShowNoiseSeries="{Binding ShowNoiseSeries}"
                                       ShowQsbSeries="{Binding ShowQsbSeries}"
+                                      ErrorRateCeilingPercent="{Binding ErrorRateCeilingPercent}"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"/>
 

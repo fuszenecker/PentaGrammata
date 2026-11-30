@@ -590,6 +590,19 @@ public sealed class UserBackupServiceTests
     }
 
     [TestMethod]
+    public void InspectArchive_DamagedSettings_ThrowsWithTheValidationProblem()
+    {
+        var context = CreateContext(_tempDirectory);
+        var settings = PromptuariumSerializer.Serialize(new AppConfiguration(), ConfigurationFormat.Options);
+
+        var error = Assert.ThrowsExactly<UserBackupException>(() =>
+            context.Backup.InspectArchive(new MemoryStream(CreateArchive(("settings.prmt", settings[..(settings.Length / 2)])))));
+
+        StringAssert.StartsWith(error.Message, "The backup contains an invalid settings file: ");
+        Assert.IsInstanceOfType<InvalidDataException>(error.InnerException);
+    }
+
+    [TestMethod]
     public void InspectArchive_WhenNotAnArchive_ReturnsNull()
     {
         var context = CreateContext(_tempDirectory);

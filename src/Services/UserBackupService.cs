@@ -461,12 +461,13 @@ public sealed class UserBackupService : IUserBackupService
         AppConfig settings;
         try
         {
+            ConfigurationFormat.EnsureValid(bytes);
             majorVersion = ConfigurationFormat.ReadMajorVersion(bytes);
             settings = PromptuariumSerializer.Deserialize<AppConfig>(bytes, ConfigurationFormat.Options);
         }
         catch (InvalidDataException ex)
         {
-            throw new UserBackupException("The backup contains an invalid settings file.", ex);
+            throw new UserBackupException($"The backup contains an invalid settings file: {ex.Message}", ex);
         }
 
         // Settings of another major version may not fit this one (a breaking change), so they

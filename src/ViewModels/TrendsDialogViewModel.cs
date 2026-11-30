@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 using CommunityToolkit.Mvvm.Input;
 
+using PentaGrammata.Configuration;
 using PentaGrammata.Interfaces;
 using PentaGrammata.Models;
 using PentaGrammata.Presentation;
@@ -38,6 +39,9 @@ public sealed class TrendsDialogViewModel : ViewModelBase
     public IAsyncRelayCommand ExportCsvCommand { get; }
 
     public ObservableCollection<PracticeTrendPoint> Points { get; } = [];
+
+    /// <summary>The highest the chart's error rate axis stretches to, read once when the dialog opens.</summary>
+    public double ErrorRateCeilingPercent { get; }
 
     public bool ShowCharacterSeries
     {
@@ -97,8 +101,10 @@ public sealed class TrendsDialogViewModel : ViewModelBase
         IPracticeResultStatisticsService statisticsService,
         IPracticeStatisticsExporter statisticsExporter,
         ITrendsCsvExportService csvExportService,
-        IUiDispatcher uiDispatcher)
+        IUiDispatcher uiDispatcher,
+        double errorRateCeilingPercent = UiPreferences.DefaultErrorRateCeilingPercent)
     {
+        ErrorRateCeilingPercent = errorRateCeilingPercent;
         _statisticsService = statisticsService;
         _statisticsExporter = statisticsExporter;
         _csvExportService = csvExportService;

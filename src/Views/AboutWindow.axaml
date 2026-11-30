@@ -88,7 +88,7 @@
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Performance trends over saved sessions, exportable to CSV"/>
+                        <TextBlock Grid.Column="1" Text="Performance trends over saved sessions, exportable to CSV; the error rate axis stretches to fit, up to a ceiling you set (default 25 %)"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>

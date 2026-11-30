@@ -18,6 +18,13 @@ public sealed class UiPreferences
     [PromptuariumComment("Whether the revealed sent text is shown in lowercase")]
     public bool RevealSentTextInLowercase { get; set; } = false;
 
+    public const double DefaultErrorRateCeilingPercent = 25.0;
+    public const double MinErrorRateCeilingPercent = 5.0;
+    public const double MaxErrorRateCeilingPercent = 100.0;
+
+    [PromptuariumComment("The highest the error rate axis of the trends chart stretches to, in percent (5 to 100)")]
+    public double ErrorRateCeilingPercent { get; set; } = DefaultErrorRateCeilingPercent;
+
     public UiPreferences Clone() => new()
     {
         SuppressedDialogs = [.. SuppressedDialogs],
@@ -25,5 +32,6 @@ public sealed class UiPreferences
         ReceivedTextFontSize = ReceivedTextFontSize,
         RevealSentTextAfterPractice = RevealSentTextAfterPractice,
         RevealSentTextInLowercase = RevealSentTextInLowercase,
+        ErrorRateCeilingPercent = ErrorRateCeilingPercent,
     };
 }

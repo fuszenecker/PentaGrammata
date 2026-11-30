@@ -137,7 +137,7 @@ public sealed partial class UserJourneyScenarios
         {
             app.Menu("_UI settings");
             var dialog = await app.Dialog<UiSettingsDialog>();
-            ScenarioDesktop.Controls<NumericUpDown>(dialog).Single().Value = 72;
+            ScenarioDesktop.Controls<NumericUpDown>(dialog).First().Value = 72;
             dialog.Close();
             await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "cancel display edits via title bar");
             Assert.AreNotEqual(72d, app.Main.FindControl<TextBox>("ReceivedTextBox")!.FontSize);
@@ -157,19 +157,77 @@ public sealed partial class UserJourneyScenarios
     });
 
     [TestMethod]
+    [DataRow(5)]
+    [DataRow(100)]
+    public Task UserSavesTheLowestAndHighestErrorRateAxisCeilingAndTheTrendsChartUsesIt(int ceiling) => Run(async app =>
+    {
+        app.Menu("_UI settings");
+        var dialog = await app.Dialog<UiSettingsDialog>();
+        Assert.AreEqual(25m, ScenarioDesktop.Controls<NumericUpDown>(dialog).Last().Value);
+        ScenarioDesktop.Controls<NumericUpDown>(dialog).Last().Value = ceiling;
+        ScenarioDesktop.Click(dialog, "Save");
+        await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "save error rate axis ceiling");
+        await app.Configuration.FlushAsync();
+
+        var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(File.ReadAllBytes(Path.Combine(app.DirectoryPath, "settings.prmt")), ConfigurationFormat.Options)!;
+        Assert.AreEqual((double)ceiling, persisted.UiPreferences.ErrorRateCeilingPercent);
+
+        app.Menu("_UI settings");
+        dialog = await app.Dialog<UiSettingsDialog>();
+        Assert.AreEqual((decimal)ceiling, ScenarioDesktop.Controls<NumericUpDown>(dialog).Last().Value);
+        ScenarioDesktop.Click(dialog, "Cancel");
+        await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "reopen error rate axis ceiling");
+
+        // A session far worse than any ceiling: the axis stretches to the ceiling and stops there.
+        await app.Practice("XXXXXXXXXXXXXXXXXXXX");
+        var result = await app.Result();
+        await app.SaveResult(result);
+        app.Menu("_Trends");
+        var trends = await app.Dialog<TrendsDialog>();
+        await ScenarioDesktop.Until(() => ((TrendsDialogViewModel)trends.DataContext!).Points.Count > 0, "load trends");
+        var chart = ScenarioDesktop.Controls<PentaGrammata.Views.Controls.TrendsTimelineChart>(trends).Single();
+        Assert.AreEqual((double)ceiling, chart.ErrorRateCeilingPercent);
+        Assert.AreEqual((double)ceiling, PentaGrammata.Views.Controls.TrendsTimelineChart.GetPercentScale(chart.Items, chart.ErrorRateCeilingPercent));
+        trends.Close();
+    });
+
+    [TestMethod]
+    public Task UserSeesTheUiSettingsWithoutOverlapAtTheirSmallestSize() => Run(async app =>
+    {
+        app.Menu("_UI settings");
+        var dialog = await app.Dialog<UiSettingsDialog>();
+        dialog.Width = dialog.MinWidth;
+        dialog.Height = dialog.MinHeight;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        dialog.UpdateLayout();
+
+        double Top(Control c) => Avalonia.VisualExtensions.TranslatePoint(c, new Avalonia.Point(0, 0), dialog)!.Value.Y;
+        double Bottom(Control c) => Top(c) + c.Bounds.Height;
+        var groups = ScenarioDesktop.Controls<GroupBox>(dialog).ToArray();
+        var text = groups.Single(g => Equals(g.Header, "Text display"));
+        var charts = groups.Single(g => Equals(g.Header, "Charts"));
+        var save = ScenarioDesktop.Button(dialog, "Save");
+        Assert.IsTrue(Bottom(text) <= Top(charts), $"Text display ends at {Bottom(text)}, Charts starts at {Top(charts)}");
+        Assert.IsTrue(Bottom(charts) <= Top(save), $"Charts ends at {Bottom(charts)}, Save starts at {Top(save)}");
+        Assert.IsTrue(Bottom(save) <= dialog.ClientSize.Height, $"Save ends at {Bottom(save)}, the window is {dialog.ClientSize.Height} high");
+        ScenarioDesktop.Click(dialog, "Cancel");
+        await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "close UI settings");
+    });
+
+    [TestMethod]
     [DataRow(6)]
     [DataRow(72)]
     public Task UserSavesTheSmallestAndLargestTextSize(int size) => Run(async app =>
     {
         app.Menu("_UI settings");
         var dialog = await app.Dialog<UiSettingsDialog>();
-        ScenarioDesktop.Controls<NumericUpDown>(dialog).Single().Value = size;
+        ScenarioDesktop.Controls<NumericUpDown>(dialog).First().Value = size;
         ScenarioDesktop.Click(dialog, "Save");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "save font size boundary");
         Assert.AreEqual((double)size, app.Main.FindControl<TextBox>("ReceivedTextBox")!.FontSize);
         app.Menu("_UI settings");
         dialog = await app.Dialog<UiSettingsDialog>();
-        Assert.AreEqual((decimal)size, ScenarioDesktop.Controls<NumericUpDown>(dialog).Single().Value);
+        Assert.AreEqual((decimal)size, ScenarioDesktop.Controls<NumericUpDown>(dialog).First().Value);
         ScenarioDesktop.Click(dialog, "Cancel");
     });
 

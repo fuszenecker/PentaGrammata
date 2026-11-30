@@ -3,12 +3,12 @@
         xmlns:vm="using:PentaGrammata.ViewModels"
         x:Class="PentaGrammata.Views.UiSettingsDialog"
         x:DataType="vm:UiSettingsDialogViewModel"
-        Width="420" Height="240"
-        MinWidth="420" MinHeight="240"
+        Width="420" Height="360"
+        MinWidth="420" MinHeight="360"
         WindowStartupLocation="CenterOwner"
         Title="UI Settings">
 
-    <Grid RowDefinitions="*,Auto" Margin="10">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="10">
 
         <GroupBox Grid.Row="0" Header="Text display" Margin="0,0,0,10"
                   CornerRadius="0" Background="#101010">
@@ -38,7 +38,18 @@
             </StackPanel>
         </GroupBox>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+        <GroupBox Grid.Row="1" Header="Charts" Margin="0,0,0,10"
+                  CornerRadius="0" Background="#101010">
+            <Grid Margin="10" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBlock Grid.Column="0" Text="Error rate axis ceiling (%)" VerticalAlignment="Center"/>
+                <NumericUpDown Grid.Column="1" Width="120"
+                               Minimum="5" Maximum="100" Increment="5" FormatString="0"
+                               Value="{Binding ErrorRateCeilingPercent}"
+                               ToolTip.Tip="The error rate axis of the Trends chart stretches to fit your sessions, but never above this. Worse sessions ride along the top."/>
+            </Grid>
+        </GroupBox>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right" VerticalAlignment="Bottom">
             <Button Content="Save" MinWidth="90"
                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     Background="#1D4ED8" Foreground="White"

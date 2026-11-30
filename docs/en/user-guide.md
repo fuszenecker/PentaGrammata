@@ -216,6 +216,7 @@ All three live **in memory only**: the settings are not overwritten, and every s
 - **Received text font** and size: the font of the box you type into. A monospace font keeps the groups aligned; the default, Cascadia Mono, tells `0` and `O` apart.
 - **Reveal sent text after practice:** if you typed nothing, the box is filled with the sent text at the end of the session.
 - **Reveal sent text in lowercase:** the revealed text in lowercase (prosigns stay as they are).
+- **Error rate axis ceiling (%):** the highest the error rate axis of the Trends chart may stretch to, 5 to 100 %, default 25 %. The axis grows in steps of 5 % to fit your worst session and the highest threshold, but stops here; a session above it rides along the top of the chart.
 
 ## 9. Analysis: trends, correlation, confusions
 
@@ -228,7 +229,7 @@ All three windows read your **saved** sessions.
 Every saved session on a time axis:
 
 - top chart, left axis (WPM): **character speed**, **average speed**, and the shaded **daily speed range**: for each day, from the slowest to the fastest average speed among that day's **passed** sessions (missing on days without a pass);
-- top chart, right axis (%): **error rate** and **error threshold** (each session's own threshold);
+- top chart, right axis (%): **error rate** and **error threshold** (each session's own threshold); the axis stretches to fit them, up to the **Error rate axis ceiling** of the UI settings (default 25 %);
 - bottom strip: **SNR** and **QSB depth**.
 
 Each series can be switched off with its checkbox. The mouse wheel pans, Ctrl + wheel zooms, dragging pans. **Export CSV** saves every session to a CSV file for your own spreadsheets.
@@ -355,7 +356,7 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 
 | Window | View model | Analysis | Chart |
 |---|-----|------|-----|
-| Trends | `TrendsDialogViewModel` | the daily speed range in the view model; CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
+| Trends | `TrendsDialogViewModel` | the daily speed range in the view model; the error rate axis scale in `TrendsTimelineChart.GetPercentScale` (ceiling `UiPreferences.ErrorRateCeilingPercent`); CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
 | Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis` | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (half-life weighting, the *Practice confusions* set) | a grid of cells in `Views/ConfusionsDialog.axaml` |
 

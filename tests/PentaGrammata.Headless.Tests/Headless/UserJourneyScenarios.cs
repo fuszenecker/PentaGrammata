@@ -157,7 +157,9 @@ public sealed partial class UserJourneyScenarios
         var lower = checks.Single(c => Equals(c.Content, "Reveal sent text in lowercase"));
         Assert.AreEqual(reveal, lower.IsEffectivelyEnabled);
         if (reveal) lower.IsChecked = lowercase;
-        ScenarioDesktop.Controls<NumericUpDown>(settings).Single().Value = 30;
+        var numbers = ScenarioDesktop.Controls<NumericUpDown>(settings).ToArray();
+        numbers[0].Value = 30;
+        numbers[1].Value = 60;
         ScenarioDesktop.Click(settings, "Save");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "save text display preferences");
         await app.Practice(null);
@@ -165,6 +167,8 @@ public sealed partial class UserJourneyScenarios
         Assert.AreEqual(30d, app.Main.FindControl<TextBox>("ReceivedTextBox")!.FontSize);
         var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(await File.ReadAllBytesAsync(Path.Combine(app.DirectoryPath, "settings.prmt")), ConfigurationFormat.Options)!;
         Assert.AreEqual(reveal, persisted.UiPreferences.RevealSentTextAfterPractice);
+        Assert.AreEqual(60d, persisted.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual(60d, app.Configuration.Current.UiPreferences.ErrorRateCeilingPercent);
     }, c => c.Practice.CustomText = "CQ <ar>");
 
     [TestMethod]
@@ -177,7 +181,7 @@ public sealed partial class UserJourneyScenarios
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenSettingsCommand.IsRunning, "cancel Morse settings");
         app.Menu("_UI settings");
         var ui = await app.Dialog<UiSettingsDialog>();
-        ScenarioDesktop.Controls<NumericUpDown>(ui).Single().Value = 42;
+        ScenarioDesktop.Controls<NumericUpDown>(ui).First().Value = 42;
         ScenarioDesktop.Click(ui, "Cancel");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "cancel UI settings");
         await app.Practice("TEST");

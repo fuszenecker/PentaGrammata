@@ -23,6 +23,9 @@ public partial class UiSettingsDialogViewModel : ViewModelBase
     [ObservableProperty]
     private bool revealSentTextInLowercase;
 
+    [ObservableProperty]
+    private double errorRateCeilingPercent;
+
     public IReadOnlyList<string> AvailableFonts { get; }
 
     public IRelayCommand SaveCommand { get; }
@@ -37,6 +40,7 @@ public partial class UiSettingsDialogViewModel : ViewModelBase
         ReceivedTextFontSize = prefs.ReceivedTextFontSize;
         RevealSentTextAfterPractice = prefs.RevealSentTextAfterPractice;
         RevealSentTextInLowercase = prefs.RevealSentTextInLowercase;
+        ErrorRateCeilingPercent = prefs.ErrorRateCeilingPercent;
 
         AvailableFonts = availableFonts;
 
@@ -51,5 +55,6 @@ public partial class UiSettingsDialogViewModel : ViewModelBase
         ReceivedTextFontSize = ReceivedTextFontSize,
         RevealSentTextAfterPractice = RevealSentTextAfterPractice,
         RevealSentTextInLowercase = RevealSentTextInLowercase,
+        ErrorRateCeilingPercent = Math.Clamp(ErrorRateCeilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent),
     };
 }

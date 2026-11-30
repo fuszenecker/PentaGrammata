@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 
+using PentaGrammata.Configuration;
 using PentaGrammata.Models;
 
 namespace PentaGrammata.Views.Controls;
@@ -38,6 +39,9 @@ public sealed class TrendsTimelineChart : Control
     public static readonly StyledProperty<bool> ShowQsbSeriesProperty =
         AvaloniaProperty.Register<TrendsTimelineChart, bool>(nameof(ShowQsbSeries), true);
 
+    public static readonly StyledProperty<double> ErrorRateCeilingPercentProperty =
+        AvaloniaProperty.Register<TrendsTimelineChart, double>(nameof(ErrorRateCeilingPercent), UiPreferences.DefaultErrorRateCeilingPercent);
+
     private const double LeftAxisWidth = 52;
     private const double RightAxisWidth = 58;
     private const double TopPadding = 10;
@@ -50,10 +54,9 @@ public sealed class TrendsTimelineChart : Control
     private const double NoiseBandHeight = 68;
     private const double TimeAxisHeight = 26;
 
-    // Full scale of the right-hand percent axis. Error rates and thresholds worth reading
-    // sit well under this, so the axis stops here instead of at 100 % and the series get
-    // four times the vertical resolution.
-    private const double PercentMax = 25;
+    // The percent axis grows in steps of this size to fit the error rates and thresholds,
+    // up to ErrorRateCeilingPercent.
+    private const double PercentScaleStep = 5;
 
     // Hairline height, in pixels, the daily band keeps when a day's passing minimum equals its
     // maximum, so a day with a single passing session is still visible instead of collapsing.
@@ -132,6 +135,13 @@ public sealed class TrendsTimelineChart : Control
     {
         get => GetValue(ShowQsbSeriesProperty);
         set => SetValue(ShowQsbSeriesProperty, value);
+    }
+
+    /// <summary>The highest full scale of the percent axis (<see cref="UiPreferences.ErrorRateCeilingPercent"/>).</summary>
+    public double ErrorRateCeilingPercent
+    {
+        get => GetValue(ErrorRateCeilingPercentProperty);
+        set => SetValue(ErrorRateCeilingPercentProperty, value);
     }
 
     public TrendsTimelineChart()
@@ -310,7 +320,8 @@ public sealed class TrendsTimelineChart : Control
             || change.Property == ShowLimitSeriesProperty
             || change.Property == ShowNoiseSeriesProperty
             || change.Property == ShowDailyRangeSeriesProperty
-            || change.Property == ShowQsbSeriesProperty)
+            || change.Property == ShowQsbSeriesProperty
+            || change.Property == ErrorRateCeilingPercentProperty)
         {
             InvalidateVisual();
         }
@@ -336,6 +347,7 @@ public sealed class TrendsTimelineChart : Control
         context.DrawLine(axisPen, new Point(chartRect.Right, chartRect.Top), new Point(chartRect.Right, chartRect.Bottom));
 
         var speedMax = GetSpeedMax();
+        var percentMax = GetPercentMax();
         const int tickCount = 5;
 
         for (var i = 0; i <= tickCount; i++)
@@ -349,7 +361,7 @@ public sealed class TrendsTimelineChart : Control
             var speedLabel = CreateText(speedValue.ToString("0", CultureInfo.InvariantCulture), 10, "#CBD5E1");
             context.DrawText(speedLabel, new Point(Math.Max(0, chartRect.Left - speedLabel.Width - 8), y - speedLabel.Height / 2));
 
-            var percentValue = ratio * PercentMax;
+            var percentValue = ratio * percentMax;
             var percentLabel = CreateText($"{percentValue:0.#}%", 10, "#CBD5E1");
             context.DrawText(percentLabel, new Point(chartRect.Right + 8, y - percentLabel.Height / 2));
         }
@@ -458,16 +470,17 @@ public sealed class TrendsTimelineChart : Control
 
     private void DrawPercentSeries(DrawingContext context, Rect chartRect, IReadOnlyList<PracticeTrendPoint> visible)
     {
-        // DrawLineSeries clamps to the range, so a session worse than PercentMax rides
+        // DrawLineSeries clamps to the range, so a session worse than the ceiling rides
         // along the top of the plot rather than disappearing.
+        var percentMax = GetPercentMax();
         if (ShowErrorSeries)
         {
-            DrawLineSeries(context, chartRect, visible, p => p.ErrorRatePercent, 0, PercentMax, ErrorColor);
+            DrawLineSeries(context, chartRect, visible, p => p.ErrorRatePercent, 0, percentMax, ErrorColor);
         }
 
         if (ShowLimitSeries)
         {
-            DrawLineSeries(context, chartRect, visible, p => p.ErrorThresholdPercent, 0, PercentMax, LimitColor, isDashed: true);
+            DrawLineSeries(context, chartRect, visible, p => p.ErrorThresholdPercent, 0, percentMax, LimitColor, isDashed: true);
         }
     }
 
@@ -822,6 +835,35 @@ public sealed class TrendsTimelineChart : Control
         }
 
         return Math.Max(10, Math.Ceiling(maxSpeed / 5.0) * 5.0);
+    }
+
+    private double GetPercentMax() => GetPercentScale(Items, ErrorRateCeilingPercent);
+
+    /// <summary>
+    /// The full scale of the percent axis: the highest error rate or threshold of all the sessions,
+    /// rounded up to a multiple of <see cref="PercentScaleStep"/>, at least one step and at most the ceiling.
+    /// </summary>
+    internal static double GetPercentScale(IReadOnlyList<PracticeTrendPoint>? points, double ceilingPercent)
+    {
+        var ceiling = double.IsFinite(ceilingPercent)
+            ? Math.Clamp(ceilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent)
+            : UiPreferences.DefaultErrorRateCeilingPercent;
+
+        var highest = 0.0;
+        foreach (var point in points ?? [])
+        {
+            if (double.IsFinite(point.ErrorRatePercent))
+            {
+                highest = Math.Max(highest, point.ErrorRatePercent);
+            }
+
+            if (double.IsFinite(point.ErrorThresholdPercent))
+            {
+                highest = Math.Max(highest, point.ErrorThresholdPercent);
+            }
+        }
+
+        return Math.Min(Math.Max(PercentScaleStep, Math.Ceiling(highest / PercentScaleStep) * PercentScaleStep), ceiling);
     }
 
     private IReadOnlyList<PracticeTrendPoint> GetVisibleSlice(IReadOnlyList<PracticeTrendPoint> ordered)

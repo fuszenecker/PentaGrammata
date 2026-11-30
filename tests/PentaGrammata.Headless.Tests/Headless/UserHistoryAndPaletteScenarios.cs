@@ -100,7 +100,7 @@ public sealed partial class UserJourneyScenarios
         var fonts = ScenarioDesktop.Controls<ComboBox>(ui).Single();
         var font = fonts.Items.OfType<string>().First();
         fonts.SelectedItem = font;
-        ScenarioDesktop.Controls<NumericUpDown>(ui).Single().Value = 26;
+        ScenarioDesktop.Controls<NumericUpDown>(ui).First().Value = 26;
         ScenarioDesktop.Click(ui, "Save");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "apply font selection");
         Assert.AreEqual(font, app.Main.FindControl<TextBox>("ReceivedTextBox")!.FontFamily.Name);

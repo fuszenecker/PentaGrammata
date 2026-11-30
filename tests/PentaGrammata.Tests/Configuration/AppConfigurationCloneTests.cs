@@ -45,6 +45,7 @@ public sealed class AppConfigurationCloneTests
         Assert.AreEqual(original.UiPreferences.ReceivedTextFontSize, clone.UiPreferences.ReceivedTextFontSize);
         Assert.AreEqual(original.UiPreferences.RevealSentTextAfterPractice, clone.UiPreferences.RevealSentTextAfterPractice);
         Assert.AreEqual(original.UiPreferences.RevealSentTextInLowercase, clone.UiPreferences.RevealSentTextInLowercase);
+        Assert.AreEqual(original.UiPreferences.ErrorRateCeilingPercent, clone.UiPreferences.ErrorRateCeilingPercent);
         CollectionAssert.AreEqual(original.UiPreferences.SuppressedDialogs, clone.UiPreferences.SuppressedDialogs);
         CollectionAssert.AreEqual(
             new[] { "Default" },
@@ -161,6 +162,7 @@ public sealed class AppConfigurationCloneTests
                 ReceivedTextFontSize = 20.0,
                 RevealSentTextAfterPractice = true,
                 RevealSentTextInLowercase = true,
+                ErrorRateCeilingPercent = 40.0,
             },
         };
     }

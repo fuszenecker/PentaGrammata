@@ -218,6 +218,7 @@ Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, �
 - **Received text font** és méret: a vételmező betűtípusa. Fix szélességű betűtípussal egymás alá kerülnek a csoportok; az alapértelmezett Cascadia Mono megkülönbözteti a `0`-t és az `O`-t.
 - **Reveal sent text after practice:** ha semmit sem gépeltél, a kör végén a vételmezőbe bekerül az elküldött szöveg.
 - **Reveal sent text in lowercase:** a felfedett szöveg kisbetűvel (a prosignok változatlanok maradnak).
+- **Error rate axis ceiling (%):** a Trends grafikon hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körödig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
 
 ## 9. Elemzés: trendek, korreláció, tévesztések
 
@@ -230,7 +231,7 @@ Mindhárom ablak a **mentett** köreidből dolgozik.
 Minden mentett kör egy időtengelyen:
 
 - felső grafikon, bal tengely (WPM): **karaktersebesség**, **átlagsebesség**, és a sávként satírozott **napi sebességtartomány**: minden napra az aznapi **sikeres** körök leglassabb és leggyorsabb átlagsebessége között (azokon a napokon, ahol nem volt sikeres kör, nincs sáv);
-- felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével);
+- felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével); a tengely hozzájuk nyúlik, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %);
 - alsó sáv: **SNR** és **QSB-mélység**.
 
 Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, húzással is görgethetsz. Az **Export CSV** minden kört CSV-fájlba ment a saját táblázataidhoz.
@@ -357,7 +358,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 
 | Ablak | View model | Elemzés | Grafikon |
 |---|-----|------|-----|
-| Trends | `TrendsDialogViewModel` | a napi sebességtartomány a view modelben; a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
+| Trends | `TrendsDialogViewModel` | a napi sebességtartomány a view modelben; a hibaarány-tengely skálája a `TrendsTimelineChart.GetPercentScale`-ben (felső határa `UiPreferences.ErrorRateCeilingPercent`); a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
 | Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (felezési idős súlyozás, a *Practice confusions* készlet) | cellarács a `Views/ConfusionsDialog.axaml`-ben |
 

@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+using Promptuarium;
 using Promptuarium.Serializer;
 
 namespace PentaGrammata.Configuration;
@@ -47,5 +51,29 @@ public static class ConfigurationFormat
         return root.TryGetValue(nameof(AppConfiguration.AppMajorVersion), out var value) && value is IConvertible major and not string
             ? Convert.ToInt32(major, System.Globalization.CultureInfo.InvariantCulture)
             : LegacyMajorVersion;
+    }
+
+    /// <summary>
+    /// Checks a settings file with <see cref="PromptuariumSerializer.Validate"/> before it is read: a damaged file is
+    /// refused with its structural errors and the paths of their nodes. Warnings are allowed, like the reader allows them.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The bytes are not a Promptuarium tree, or the tree has errors.</exception>
+    public static void EnsureValid(byte[] bytes)
+    {
+        IReadOnlyList<ValidationProblem> problems;
+        try
+        {
+            problems = PromptuariumSerializer.Validate(Element.FromBytes(bytes, Options.LoadOptions), Options);
+        }
+        catch (PromptuariumException ex)
+        {
+            throw new InvalidDataException($"Not a Promptuarium file: {ex.Message}", ex);
+        }
+
+        var errors = problems.Where(problem => problem.IsError).ToArray();
+        if (errors.Length > 0)
+        {
+            throw new InvalidDataException(string.Join(Environment.NewLine, errors.Select(error => error.ToString())));
+        }
     }
 }
