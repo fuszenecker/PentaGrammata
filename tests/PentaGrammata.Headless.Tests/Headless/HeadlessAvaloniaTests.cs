@@ -13,23 +13,21 @@ public sealed class HeadlessAvaloniaTests
     private static Task Run(Func<ScenarioDesktop, Task> scenario) => ScenarioRunner.Run(scenario);
 
     [TestMethod]
-    public Task UserSavesFromTheMainWindowOnlyWhatWasChecked() => Run(async app =>
+    public Task UserSavesFromTheMainWindowWithoutCheckingTheResult() => Run(async app =>
     {
         var save = ScenarioDesktop.Button(app.Main, "Save result");
         Assert.IsFalse(save.IsEffectivelyEnabled);
         await app.Practice("TEXT");
-        Assert.IsFalse(save.IsEffectivelyEnabled, "Nothing can be saved before the copy is checked.");
+        Assert.IsTrue(save.IsEffectivelyEnabled, "The result can be saved without checking it.");
+        await app.SaveResult();
+        Assert.IsFalse(app.Main.OwnedWindows.OfType<PracticeResultWindow>().Any(w => w.IsVisible), "Saving does not open the result window.");
+        var records = await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync();
+        Assert.AreEqual(1, records.Single().ErrorCount);
         var result = await app.Result();
         Assert.IsFalse(ScenarioDesktop.Controls<Button>(result).Any(b => Equals(b.Content, "Save results")));
         await app.CloseResult(result);
         Assert.IsFalse(result.IsVisible);
-        Assert.IsTrue(save.IsEffectivelyEnabled);
-        ScenarioDesktop.Text(app.Main, app.Main.FindControl<TextBox>("ReceivedTextBox")!, "TEST");
-        Assert.IsFalse(save.IsEffectivelyEnabled, "A corrected copy must be checked again before it is saved.");
-        result = await app.Result();
-        await app.SaveResult(result);
-        var records = await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync();
-        Assert.AreEqual(0, records.Single().ErrorCount);
+        Assert.IsFalse(save.IsEffectivelyEnabled, "A session is saved once.");
     });
 
     [TestMethod]

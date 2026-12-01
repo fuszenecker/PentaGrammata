@@ -4,7 +4,7 @@ The notes of every release, the newest first. A section belongs to a version wit
 
 ## 2.5.1
 
-- **Save result in the main window:** the result is now saved with the **Save result** button next to **Check result** in the main window; the result window only shows the result and closes with **Close** (or Esc). Save result saves the checked copy: it is enabled after a check, and a correction to the copy needs another check before saving. A session is still saved once.
+- **Save result in the main window:** the result is now saved with the **Save result** button next to **Check result** in the main window, without having to open the result window: it scores the copy as it stands and saves it. The result window only shows the result and closes with **Close** (or Esc). A session is still saved once.
 
 ## 2.5.0
 

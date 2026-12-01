@@ -199,23 +199,31 @@ public sealed class PracticeViewModelTests
     }
 
     [TestMethod]
-    public async Task SaveResultCommand_IsEnabledOnlyAfterTheCopyWasChecked()
+    public async Task SaveResultAsync_WithoutACheck_ScoresTheCopyAndSavesIt()
     {
         var practiceController = CreateController();
+        var resultWindowService = Substitute.For<IPracticeResultWindowService>();
+        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
         practiceController.StartAsync().Returns(Task.CompletedTask);
         practiceController.LastGeneratedText.Returns(string.Empty);
         var result = new PracticeResult { CharacterCount = 10, ErrorCount = 1, ErrorRatePercent = 10, IsSuccessful = true };
         practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
 
-        var sut = CreateSut(practiceController);
-        await sut.StartPracticeAsync();
-        sut.ReceivedText = "RX";
+        var sut = CreateSut(practiceController, resultWindowService, statisticsService: statisticsService);
         Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
-
-        await sut.OpenResultWindowAsync();
-
+        await sut.StartPracticeAsync();
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null), "An empty copy cannot be saved.");
+        sut.ReceivedText = "RX";
         Assert.IsTrue(sut.SaveResultCommand.CanExecute(null));
+
+        await sut.SaveResultCommand.ExecuteAsync(null);
+
+        await practiceController.Received(1).BuildResultAsync("RX");
+        await resultWindowService.DidNotReceive().ShowPracticeResultAsync(Arg.Any<PracticeResult>());
+        await statisticsService.Received(1).SaveAsync(Arg.Any<PracticeResultStatisticsRecord>(), Arg.Any<CancellationToken>());
+        practiceController.Received(1).RecordSavedResult(result);
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
     }
 
     [TestMethod]
@@ -234,6 +242,7 @@ public sealed class PracticeViewModelTests
         practiceController.CurrentAverageWpm.Returns(18, 17);
 
         var sut = CreateSut(practiceController, statisticsService: statisticsService, infoDialogService: infoDialogService);
+        await sut.StartPracticeAsync();
         sut.ReceivedText = "RX";
         await sut.OpenResultWindowAsync();
 
@@ -272,6 +281,7 @@ public sealed class PracticeViewModelTests
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
 
         var sut = CreateSut(practiceController, statisticsService: statisticsService, infoDialogService: infoDialogService);
+        await sut.StartPracticeAsync();
         sut.ReceivedText = "RX";
         await sut.OpenResultWindowAsync();
 
@@ -283,7 +293,7 @@ public sealed class PracticeViewModelTests
     }
 
     [TestMethod]
-    public async Task SaveResultCommand_AfterTheCopyIsCorrected_IsDisabledUntilCheckedAgain_ThenSavesTheCorrection()
+    public async Task SaveResultAsync_AfterACheckAndACorrection_SavesTheCorrectedCopy()
     {
         var practiceController = CreateController();
         var resultWindowService = Substitute.For<IPracticeResultWindowService>();
@@ -296,21 +306,19 @@ public sealed class PracticeViewModelTests
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
 
         var sut = CreateSut(practiceController, resultWindowService, statisticsService: statisticsService);
+        await sut.StartPracticeAsync();
         sut.ReceivedText = "TEXT";
+        await sut.OpenResultWindowAsync();
         await sut.OpenResultWindowAsync();
 
         sut.ReceivedText = "TEST";
-        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
-
-        await sut.OpenResultWindowAsync();
-        // Reopening without another correction reuses the corrected result.
-        await sut.OpenResultWindowAsync();
+        Assert.IsTrue(sut.SaveResultCommand.CanExecute(null));
         await sut.SaveResultCommand.ExecuteAsync(null);
 
+        // An unchanged copy is scored once, however often it is checked.
         await practiceController.Received(1).BuildResultAsync("TEXT");
         await practiceController.Received(1).BuildResultAsync("TEST");
-        await resultWindowService.Received(1).ShowPracticeResultAsync(wrong);
-        await resultWindowService.Received(2).ShowPracticeResultAsync(corrected);
+        await resultWindowService.Received(2).ShowPracticeResultAsync(wrong);
         await statisticsService.Received(1).SaveAsync(
             Arg.Is<PracticeResultStatisticsRecord>(record => record.ErrorCount == 0), Arg.Any<CancellationToken>());
         practiceController.Received(1).RecordSavedResult(corrected);
@@ -330,6 +338,7 @@ public sealed class PracticeViewModelTests
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
 
         var sut = CreateSut(practiceController, statisticsService: statisticsService);
+        await sut.StartPracticeAsync();
         sut.ReceivedText = "RX";
         await sut.OpenResultWindowAsync();
         await sut.SaveResultCommand.ExecuteAsync(null);
@@ -394,6 +403,8 @@ public sealed class PracticeViewModelTests
         });
         practiceController.SelectedCharacterSet.Returns("Default");
         practiceController.LastUsedNoise.Returns(new NoiseSettings());
+        practiceController.StartAsync().Returns(Task.CompletedTask);
+        practiceController.LastGeneratedText.Returns(string.Empty);
         return practiceController;
     }
 

@@ -205,26 +205,32 @@ public partial class PracticeViewModel : ViewModelBase
 
     public async Task OpenResultWindowAsync()
     {
+        var result = await GetCurrentResultAsync();
+        await _practiceResultWindowService.ShowPracticeResultAsync(result);
+    }
+
+    // Scores the copy as it stands; an unchanged copy reuses the previous score, a correction
+    // is scored again.
+    private async Task<PracticeResult> GetCurrentResultAsync()
+    {
         if (_completedResult is null || !string.Equals(_completedResultReceivedText, ReceivedText, StringComparison.Ordinal))
         {
             var receivedText = ReceivedText;
             _completedResult = await _practiceController.BuildResultAsync(receivedText);
             _completedResultReceivedText = receivedText;
-            UpdateCommandStates();
         }
 
         _completedSettings ??= _practiceController.CreateSettingsSnapshot();
-        await _practiceResultWindowService.ShowPracticeResultAsync(_completedResult);
+        return _completedResult;
     }
 
     /// <summary>
-    /// Saves the checked result of the current session to the statistics database, once per
-    /// session. Only a result that was checked for the copy as it stands can be saved: a
-    /// correction after the check disables the button until the copy is checked again.
+    /// Scores the copy as it stands and saves the result of the current session to the
+    /// statistics database, once per session. Checking the result first is not needed.
     /// </summary>
     public async Task SaveResultAsync()
     {
-        if (!CanSaveResult() || _completedResult is not { } result)
+        if (!CanSaveResult())
         {
             return;
         }
@@ -233,6 +239,7 @@ public partial class PracticeViewModel : ViewModelBase
         UpdateCommandStates();
         try
         {
+            var result = await GetCurrentResultAsync();
             await _statisticsService.SaveAsync(CreateStatisticsRecord(result));
             _resultSavedForCurrentSession = true;
             // Saving is what moves the auto-adjusted speed and levels; refresh the status-bar readout.
@@ -389,8 +396,8 @@ public partial class PracticeViewModel : ViewModelBase
         return !IsPracticeOperationActive
             && !_isSavingResult
             && !_resultSavedForCurrentSession
-            && _completedResult is not null
-            && string.Equals(_completedResultReceivedText, ReceivedText, StringComparison.Ordinal);
+            && hasPracticeStarted
+            && !string.IsNullOrEmpty(ReceivedText);
     }
 
     private void UpdateCommandStates()

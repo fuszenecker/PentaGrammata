@@ -61,7 +61,7 @@ Fentről lefelé:
 - **Practice / Stop:** elindítja a kört; a Stop idő előtt befejezi.
 - **You received:** ide gépeled, amit hallasz. A mellette lévő kerek **⋯** gomb a Morze-beállításokat nyitja meg.
 - **Check result:** kiértékeli a vételt és megnyitja az eredményablakot.
-- **Save result:** elmenti a kör kiértékelt eredményét a statisztikádba (lásd lent).
+- **Save result:** kiértékeli a vételt, és az eredményt elmenti a statisztikádba, az eredményablak megnyitása nélkül (lásd lent).
 - **Állapotsor:** bal oldalt a visszaszámlálás és a kör állapota; jobb oldalt a **következő** kör sebessége (`Char 20 WPM / Avg 15 WPM`), és ha a zaj vagy a QSB be van kapcsolva, a következő kör jel/zaj viszonya és fadingmélysége (`/ SNR 12 dB / QSB 10 dB`). Auto-adjust mellett ezek minden mentett kör után változnak.
 
 ## 3. Egy gyakorlókör lépésről lépésre
@@ -74,8 +74,8 @@ Fentről lefelé:
 
 ![A vétel begépelése a kör alatt](../images/main-window-copied.png)
 
-6. Nyomd meg a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)); a **Close** gombbal zárhatod be.
-7. A Check result melletti **Save result** gombbal mentheted a kört a statisztikádba. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. A gomb a kiértékelt eredményt menti, ezért csak kiértékelés után aktív; ha utána javítod a vételt, mentés előtt értékeld ki újra. Egy kör egyszer menthető; ha mentés után javítod a vételt, az már nem mentődik újra.
+6. Ha meg akarod nézni az eredményt, nyomd meg a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)); a **Close** gombbal zárhatod be. Ez a lépés elhagyható.
+7. A Check result melletti **Save result** gombbal mentheted a kört a statisztikádba. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. Az eredményt nem kell előtte megnézned: a Save result kiértékeli a vételt úgy, ahogy éppen áll, és elmenti. Egy kör egyszer menthető; ha mentés után javítod a vételt, az már nem mentődik újra.
 
 Mentés után az állapotsor azt mutatja, amivel a következő kör megy. Az alábbi képen egy sikeres kör után az auto-adjust 15-ről 16 WPM-re emelte az átlagsebességet, és 12-ről 9 dB-re csökkentette a jel/zaj viszonyt:
 
@@ -105,7 +105,7 @@ Alul:
 
 A példában az első csoport negyedik karaktere hibásan került be (egy csere, aranyszínnel), az utolsó csoport utolsó két karaktere pedig kimaradt (két törlés, pirossal): 50 jelből 3 hiba, 6 %, ez a 10 %-os küszöb alatt van, tehát a kör sikeres.
 
-Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavisz a főablakba, ahol a **Save result** gomb menti.
+Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavisz a főablakba. Menteni a főablak **Save result** gombjával lehet, akár megnézted az eredményt, akár nem.
 
 ## 5. Mit gyakorolj: témák
 

@@ -238,13 +238,13 @@ internal sealed class ScenarioDesktop : IAsyncDisposable
     }
 
     /// <summary>
-    /// Saves the checked result as the user does: the result window is closed (it is modal)
-    /// and the main window's "Save result" button is clicked.
+    /// Saves the result as the user does, with the main window's "Save result" button. A
+    /// result window left open is closed first (it is modal).
     /// </summary>
-    public async Task SaveResult(PracticeResultWindow result, bool suppress = true)
+    public async Task SaveResult(PracticeResultWindow? result = null, bool suppress = true)
     {
-        await CloseResult(result);
-        Assert.IsTrue(Button(Main, "Save result").IsEffectivelyEnabled, "A checked result must be savable.");
+        if (result is not null) await CloseResult(result);
+        Assert.IsTrue(Button(Main, "Save result").IsEffectivelyEnabled, "A finished session with a copy must be savable.");
         Click(Main, "Save result");
         if (!Configuration.IsDialogSuppressed("ResultsSaved"))
         {

@@ -200,7 +200,7 @@
                 MinWidth="90"
                 Background="#1D4ED8"
                 Foreground="White"
-                ToolTip.Tip="Save the checked result of this session to the statistics (once per session). After a correction of the copy, check it again first."
+                ToolTip.Tip="Score the copy and save the result of this session to the statistics, without opening the result window (once per session)."
                 Command="{Binding Practice.SaveResultCommand}"/>
         </Grid>
     </DockPanel>
