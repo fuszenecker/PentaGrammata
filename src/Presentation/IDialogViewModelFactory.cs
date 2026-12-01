@@ -17,15 +17,7 @@ public interface IDialogViewModelFactory
 {
     MorseSettingsDialogViewModel CreateMorseSettings(AppConfig currentSettings);
 
-    PracticeResultWindowViewModel CreatePracticeResult(
-        PracticeResult result,
-        int characterWpm,
-        int averageWpm,
-        Guid sessionId,
-        bool alreadySaved,
-        double errorThresholdPercent,
-        NoiseSettings noise,
-        IInfoDialogService infoDialogService);
+    PracticeResultWindowViewModel CreatePracticeResult(PracticeResult result);
 
     UiSettingsDialogViewModel CreateUiSettings(UiPreferences current);
 

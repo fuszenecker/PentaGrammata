@@ -61,6 +61,7 @@ Fentről lefelé:
 - **Practice / Stop:** elindítja a kört; a Stop idő előtt befejezi.
 - **You received:** ide gépeled, amit hallasz. A mellette lévő kerek **⋯** gomb a Morze-beállításokat nyitja meg.
 - **Check result:** kiértékeli a vételt és megnyitja az eredményablakot.
+- **Save result:** elmenti a kör kiértékelt eredményét a statisztikádba (lásd lent).
 - **Állapotsor:** bal oldalt a visszaszámlálás és a kör állapota; jobb oldalt a **következő** kör sebessége (`Char 20 WPM / Avg 15 WPM`), és ha a zaj vagy a QSB be van kapcsolva, a következő kör jel/zaj viszonya és fadingmélysége (`/ SNR 12 dB / QSB 10 dB`). Auto-adjust mellett ezek minden mentett kör után változnak.
 
 ## 3. Egy gyakorlókör lépésről lépésre
@@ -73,8 +74,8 @@ Fentről lefelé:
 
 ![A vétel begépelése a kör alatt](../images/main-window-copied.png)
 
-6. Nyomd meg a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)).
-7. Az eredményablakban a **Save results** gombbal mentheted a kört a statisztikádba. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. Egy kör egyszer menthető; ha mentés után javítod a vételt, az már nem mentődik újra.
+6. Nyomd meg a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)); a **Close** gombbal zárhatod be.
+7. A Check result melletti **Save result** gombbal mentheted a kört a statisztikádba. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. A gomb a kiértékelt eredményt menti, ezért csak kiértékelés után aktív; ha utána javítod a vételt, mentés előtt értékeld ki újra. Egy kör egyszer menthető; ha mentés után javítod a vételt, az már nem mentődik újra.
 
 Mentés után az állapotsor azt mutatja, amivel a következő kör megy. Az alábbi képen egy sikeres kör után az auto-adjust 15-ről 16 WPM-re emelte az átlagsebességet, és 12-ről 9 dB-re csökkentette a jel/zaj viszonyt:
 
@@ -103,6 +104,8 @@ Alul:
 - **Error rate:** hibák ÷ jelek száma × 100 %. A kör **sikeres**, ha ez legfeljebb akkora, mint a Morze-beállításokban megadott hibaküszöb (alapból 10 %); sikertelen körnél pirossal látszik.
 
 A példában az első csoport negyedik karaktere hibásan került be (egy csere, aranyszínnel), az utolsó csoport utolsó két karaktere pedig kimaradt (két törlés, pirossal): 50 jelből 3 hiba, 6 %, ez a 10 %-os küszöb alatt van, tehát a kör sikeres.
+
+Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavisz a főablakba, ahol a **Save result** gomb menti.
 
 ## 5. Mit gyakorolj: témák
 
@@ -331,7 +334,7 @@ Minden szolgáltatás a `Composition/ServiceCollectionExtensions.cs`-ben van reg
 | Amit látsz | Hol van |
 |------|--------------|
 | Főablak, menü, állapotsor | `Views/MainWindow.axaml`, `ViewModels/MainWindowViewModel.cs`, `ViewModels/PracticeViewModel.cs` |
-| Practice gomb, visszaszámlálás, Check result | `PracticeViewModel` → `Services/PracticeController.cs` |
+| Practice gomb, visszaszámlálás, Check result, Save result | `PracticeViewModel` → `Services/PracticeController.cs` |
 | A kör szövege | a `Services/PracticeTextGeneratorFactory.cs` választja ki a téma generátorát; a csoportok az `IMorseGenerator`-ból jönnek, a hívójelek a mintákból, az ismétlés és a többszavas tételek összefűzése a `Services/PracticeItems.cs`-ből |
 | Morze-hang | a `Players/MorsePlayer.cs` Farnsworth-időzítéssel rendereli a hangot (`MorseSignalRenderer`), hozzáadja a QSB-t (`QsbFader`), a zajt, a sáváteresztő szűrőt, az AGC-t és az APF-et (`BandPassFilter`, `AutomaticGainControl`, a zajgenerátorok); az `AudioPlayerFactory` választja ki a `WindowsAudioPlayer`-t (NAudio), a `LinuxAudioPlayer`-t vagy a `MacOSAudioPlayer`-t |
 | Torzításfigyelmeztetés a beállításokban | `Services/AudioHeadroomAnalyzer.cs` |
@@ -340,7 +343,7 @@ Minden szolgáltatás a `Composition/ServiceCollectionExtensions.cs`-ben van reg
 | Egy kör mentése | `Stores/PracticeResultStatisticsStore.cs` (SQLite, `practice-results.db`) az `IPracticeResultStatisticsService` mögött |
 | Auto-adjust | a `PracticeController.RecordSavedResult` a `Services/DynamicDifficultyAdjuster.cs`-től kér egy nehezebb/könnyebb döntést, és mozgatja a WPM-et, az SNR-t és a QSB-mélységet |
 
-Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma generátorától, szétválasztja arra, ami **elhangzik** (minden ismétlés), és arra, ami **ellenőrzésre** kerül (minden tétel egyszer), az elhangzó szöveget átadja a `MorsePlayer`-nek a kör sebességével és vevőszintjeivel, az ellenőrzendőt pedig megtartja a `BuildResultAsync` számára, amelynek eredményét az eredményablak mutatja és menti.
+Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma generátorától, szétválasztja arra, ami **elhangzik** (minden ismétlés), és arra, ami **ellenőrzésre** kerül (minden tétel egyszer), az elhangzó szöveget átadja a `MorsePlayer`-nek a kör sebességével és vevőszintjeivel, az ellenőrzendőt pedig megtartja a `BuildResultAsync` számára, amelynek eredményét az eredményablak mutatja, a főablak Save result gombja pedig menti.
 
 ### Beállítások és tárolás
 

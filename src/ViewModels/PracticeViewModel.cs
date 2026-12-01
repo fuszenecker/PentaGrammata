@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 
+using PentaGrammata.Exceptions;
 using PentaGrammata.Interfaces;
 using PentaGrammata.Configuration;
 using PentaGrammata.Models;
@@ -16,7 +17,7 @@ namespace PentaGrammata.ViewModels;
 
 /// <summary>
 /// Owns a single practice session: the running/stopped state, the received-text input, the
-/// practice timer, the next-session WPM readout, and the start/stop/check-result commands.
+/// practice timer, the next-session WPM readout, and the start/stop/check/save-result commands.
 /// Split out of <see cref="MainWindowViewModel"/> so the session lifecycle has a focused,
 /// testable home and the shell view model is left with navigation and dialog orchestration.
 /// </summary>
@@ -25,13 +26,17 @@ public partial class PracticeViewModel : ViewModelBase
     private readonly IPracticeController _practiceController;
     private readonly IPracticeResultWindowService _practiceResultWindowService;
     private readonly IConfigurationService _configurationService;
+    private readonly IPracticeResultStatisticsService _statisticsService;
+    private readonly IConfusionObservationExtractor _confusionExtractor;
+    private readonly IInfoDialogService _infoDialogService;
     private readonly ILogger<PracticeViewModel> _logger;
 
     private bool hasPracticeStarted;
 
-    // Whether the current session's result has already been saved, so reopening the result
-    // window for the same session disables the save button. Reset when a new session starts.
+    // Whether the current session's result has already been saved: a session is saved once,
+    // so the save button stays disabled afterwards. Reset when a new session starts.
     private bool _resultSavedForCurrentSession;
+    private bool _isSavingResult;
     private Guid _currentSessionId;
     private PracticeResult? _completedResult;
     // The copy _completedResult was scored from: a correction to the received text after
@@ -44,6 +49,7 @@ public partial class PracticeViewModel : ViewModelBase
     public IAsyncRelayCommand StartPracticeCommand { get; }
     public IRelayCommand StopPracticeCommand { get; }
     public IAsyncRelayCommand CheckResultCommand { get; }
+    public IAsyncRelayCommand SaveResultCommand { get; }
 
     [ObservableProperty]
     private bool isPracticeRunning;
@@ -85,11 +91,17 @@ public partial class PracticeViewModel : ViewModelBase
         IPracticeController practiceController,
         IPracticeResultWindowService practiceResultWindowService,
         IConfigurationService configurationService,
+        IPracticeResultStatisticsService statisticsService,
+        IConfusionObservationExtractor confusionExtractor,
+        IInfoDialogService infoDialogService,
         ILogger<PracticeViewModel> logger)
     {
         _practiceController = practiceController;
         _practiceResultWindowService = practiceResultWindowService;
         _configurationService = configurationService;
+        _statisticsService = statisticsService;
+        _confusionExtractor = confusionExtractor;
+        _infoDialogService = infoDialogService;
         _logger = logger;
 
         PracticeDuration = _practiceController.PracticeDurationMins;
@@ -98,6 +110,7 @@ public partial class PracticeViewModel : ViewModelBase
         StartPracticeCommand = new AsyncRelayCommand(StartPracticeAsync, CanStartPractice);
         StopPracticeCommand = new RelayCommand(StopPractice, CanStopPractice);
         CheckResultCommand = new AsyncRelayCommand(OpenResultWindowAsync, CanCheckResult);
+        SaveResultCommand = new AsyncRelayCommand(SaveResultAsync, CanSaveResult);
         UpdateCommandStates();
     }
 
@@ -197,29 +210,89 @@ public partial class PracticeViewModel : ViewModelBase
             var receivedText = ReceivedText;
             _completedResult = await _practiceController.BuildResultAsync(receivedText);
             _completedResultReceivedText = receivedText;
+            UpdateCommandStates();
         }
 
         _completedSettings ??= _practiceController.CreateSettingsSnapshot();
-        var result = _completedResult;
-        var settings = _completedSettings;
-        // The WPM passed to the result window is the one actually used during the session
-        // (the dynamic WPM when auto-adjust is on), not the configured starting point, so
-        // the displayed values and any saved statistics record reflect reality.
-        var saved = await _practiceResultWindowService.ShowPracticeResultAsync(
-            result,
-            _practiceController.LastUsedCharacterWpm,
-            _practiceController.LastUsedAverageWpm,
-            _currentSessionId,
-            _resultSavedForCurrentSession,
-            settings.Practice.ErrorThreshold,
-            _practiceController.LastUsedNoise);
-        if (saved && !_resultSavedForCurrentSession)
+        await _practiceResultWindowService.ShowPracticeResultAsync(_completedResult);
+    }
+
+    /// <summary>
+    /// Saves the checked result of the current session to the statistics database, once per
+    /// session. Only a result that was checked for the copy as it stands can be saved: a
+    /// correction after the check disables the button until the copy is checked again.
+    /// </summary>
+    public async Task SaveResultAsync()
+    {
+        if (!CanSaveResult() || _completedResult is not { } result)
         {
+            return;
+        }
+
+        _isSavingResult = true;
+        UpdateCommandStates();
+        try
+        {
+            await _statisticsService.SaveAsync(CreateStatisticsRecord(result));
             _resultSavedForCurrentSession = true;
             // Saving is what moves the auto-adjusted speed and levels; refresh the status-bar readout.
             _practiceController.RecordSavedResult(result);
             RefreshNextWpm();
+            await _infoDialogService.ShowInfoAsync(
+                "Results saved",
+                $"Statistics were saved to:\n{_statisticsService.DatabasePath}",
+                "ResultsSaved",
+                detailHeading: "Database location");
         }
+        catch (StatisticsStoreException ex)
+        {
+            // Surface the underlying cause (e.g. "Database is locked") rather than the
+            // generic wrapper message, without leaking the storage exception type.
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            await _infoDialogService.ShowInfoAsync(
+                "Save failed",
+                $"Could not save statistics:\n{detail}");
+        }
+        finally
+        {
+            _isSavingResult = false;
+            UpdateCommandStates();
+        }
+    }
+
+    // The WPM and receiver settings recorded are the ones actually used during the session
+    // (the dynamic values when auto-adjust is on), not the configured starting point.
+    private PracticeResultStatisticsRecord CreateStatisticsRecord(PracticeResult result)
+    {
+        var settings = _completedSettings ??= _practiceController.CreateSettingsSnapshot();
+        var noise = _practiceController.LastUsedNoise;
+        // UTC so the recorded timestamp is consistent with the UTC basis used for confusion
+        // half-life decay, regardless of the user's locale.
+        var recordedAt = DateTimeOffset.UtcNow;
+        return new PracticeResultStatisticsRecord
+        {
+            SessionId = _currentSessionId,
+            RecordedAt = recordedAt,
+            CharacterWpm = _practiceController.LastUsedCharacterWpm,
+            AverageWpm = _practiceController.LastUsedAverageWpm,
+            CharacterCount = result.CharacterCount,
+            ErrorCount = result.ErrorCount,
+            ErrorRatePercent = result.ErrorRatePercent,
+            ErrorThresholdPercent = settings.Practice.ErrorThreshold,
+            QsbEnabled = noise.QsbEnabled,
+            QsbDepthDb = noise.QsbDepthDb,
+            QsbPeriodSeconds = noise.QsbPeriodSeconds,
+            NoiseType = noise.Type,
+            NoiseLevelDb = noise.LevelDb,
+            NoiseBandwidthHz = noise.BandwidthHz,
+            AgcEnabled = noise.AgcEnabled,
+            AgcDelaySeconds = noise.AgcDelaySeconds,
+            AgcMaxGainDb = noise.AgcMaxGainDb,
+            ApfEnabled = noise.ApfEnabled,
+            ApfBandwidthHz = noise.ApfBandwidthHz,
+            ApfPeakGainDb = noise.ApfPeakGainDb,
+            Confusions = _confusionExtractor.Extract(result.Rows, recordedAt)
+        };
     }
 
     /// <summary>
@@ -311,10 +384,20 @@ public partial class PracticeViewModel : ViewModelBase
         return !IsPracticeOperationActive && hasPracticeStarted && !string.IsNullOrEmpty(ReceivedText);
     }
 
+    private bool CanSaveResult()
+    {
+        return !IsPracticeOperationActive
+            && !_isSavingResult
+            && !_resultSavedForCurrentSession
+            && _completedResult is not null
+            && string.Equals(_completedResultReceivedText, ReceivedText, StringComparison.Ordinal);
+    }
+
     private void UpdateCommandStates()
     {
         StartPracticeCommand.NotifyCanExecuteChanged();
         StopPracticeCommand.NotifyCanExecuteChanged();
         CheckResultCommand.NotifyCanExecuteChanged();
+        SaveResultCommand.NotifyCanExecuteChanged();
     }
 }

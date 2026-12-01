@@ -119,17 +119,15 @@ public sealed partial class UserJourneyScenarios
         var result = await app.Result();
         var database = Path.Combine(app.DirectoryPath, "practice-results.db");
         Directory.CreateDirectory(database); // The external disk is temporarily unavailable.
-        ScenarioDesktop.Click(result, "Save results");
+        await app.CloseResult(result);
+        ScenarioDesktop.Click(app.Main, "Save result");
         var info = await app.Dialog<InfoDialog>();
         Assert.AreEqual("Save failed", info.Title);
-        result.Close();
-        Assert.IsTrue(result.IsVisible, "The result dialog must remain open while the save error is displayed.");
         ScenarioDesktop.Click(info, "OK");
-        await ScenarioDesktop.Until(() => !((PracticeResultWindowViewModel)result.DataContext!).IsSaving, "dismiss save failure");
-        Assert.IsTrue(ScenarioDesktop.Button(result, "Save results").IsEffectivelyEnabled);
+        await ScenarioDesktop.Until(() => !app.ViewModel.Practice.SaveResultCommand.IsRunning, "dismiss save failure");
+        Assert.IsTrue(ScenarioDesktop.Button(app.Main, "Save result").IsEffectivelyEnabled);
         Directory.Delete(database);
         await app.SaveResult(result);
-        await app.CloseResult(result);
         Assert.HasCount(1, await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync());
     });
 

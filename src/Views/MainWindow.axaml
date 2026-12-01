@@ -182,9 +182,9 @@
                 FontFamily="{Binding ReceivedTextFontFamily, Converter={StaticResource FontFamilyConverter}}"
                 FontSize="{Binding ReceivedTextFontSize}"/>
 
-            <!-- Fourth row: Check result button -->
+            <!-- Fourth row: Check result and Save result buttons -->
 
-            <Button Grid.Column="2" Grid.Row="5" Grid.ColumnSpan="2" Content="Check result"
+            <Button Grid.Column="2" Grid.Row="5" Content="Check result"
                 HorizontalAlignment="Stretch" VerticalAlignment="Center"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 Margin="0,0,10,10"
@@ -192,6 +192,16 @@
                 Background="#16A34A"
                 Foreground="White"
                 Command="{Binding Practice.CheckResultCommand}"/>
+
+            <Button Grid.Column="3" Grid.Row="5" Content="Save result"
+                HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Margin="0,0,10,10"
+                MinWidth="90"
+                Background="#1D4ED8"
+                Foreground="White"
+                ToolTip.Tip="Save the checked result of this session to the statistics (once per session). After a correction of the copy, check it again first."
+                Command="{Binding Practice.SaveResultCommand}"/>
         </Grid>
     </DockPanel>
 

@@ -237,22 +237,29 @@ internal sealed class ScenarioDesktop : IAsyncDisposable
         return await Dialog<PracticeResultWindow>();
     }
 
+    /// <summary>
+    /// Saves the checked result as the user does: the result window is closed (it is modal)
+    /// and the main window's "Save result" button is clicked.
+    /// </summary>
     public async Task SaveResult(PracticeResultWindow result, bool suppress = true)
     {
-        Click(result, "Save results");
+        await CloseResult(result);
+        Assert.IsTrue(Button(Main, "Save result").IsEffectivelyEnabled, "A checked result must be savable.");
+        Click(Main, "Save result");
         if (!Configuration.IsDialogSuppressed("ResultsSaved"))
         {
             var info = await Dialog<InfoDialog>();
             Assert.AreEqual("Results saved", info.Title);
             Click(info, suppress ? "Do not show again" : "OK");
         }
-        await Until(() => !((PracticeResultWindowViewModel)result.DataContext!).IsSaving, "save results");
-        Assert.IsFalse(Button(result, "Save results").IsEffectivelyEnabled);
+        await Until(() => !ViewModel.Practice.SaveResultCommand.IsRunning, "save results");
+        Assert.IsFalse(Button(Main, "Save result").IsEffectivelyEnabled);
     }
 
+    /// <summary>Closes the result window with its Close button (a no-op once it is closed).</summary>
     public async Task CloseResult(PracticeResultWindow result)
     {
-        result.Close();
+        if (result.IsVisible) Click(result, "Close");
         await Until(() => !ViewModel.Practice.CheckResultCommand.IsRunning, "close result dialog");
     }
 

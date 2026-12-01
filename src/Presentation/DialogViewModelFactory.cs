@@ -21,7 +21,6 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
     private readonly IPracticeStatisticsExporter _statisticsExporter;
     private readonly ITrendsCsvExportService _trendsCsvExportService;
     private readonly IConfusionAnalysisService _confusionAnalysisService;
-    private readonly IConfusionObservationExtractor _confusionExtractor;
     private readonly ICorrelationAnalysisService _correlationAnalysisService;
     private readonly IConfigurationService _configurationService;
 
@@ -34,7 +33,6 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
         IPracticeStatisticsExporter statisticsExporter,
         ITrendsCsvExportService trendsCsvExportService,
         IConfusionAnalysisService confusionAnalysisService,
-        IConfusionObservationExtractor confusionExtractor,
         ICorrelationAnalysisService correlationAnalysisService,
         IConfigurationService configurationService)
     {
@@ -46,7 +44,6 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
         _statisticsExporter = statisticsExporter;
         _trendsCsvExportService = trendsCsvExportService;
         _confusionAnalysisService = confusionAnalysisService;
-        _confusionExtractor = confusionExtractor;
         _correlationAnalysisService = correlationAnalysisService;
         _configurationService = configurationService;
     }
@@ -56,27 +53,9 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
         return new MorseSettingsDialogViewModel(currentSettings, _settingsValidator, _headroomAnalyzer, _characterSetTextCodec, _uiDispatcher);
     }
 
-    public PracticeResultWindowViewModel CreatePracticeResult(
-        PracticeResult result,
-        int characterWpm,
-        int averageWpm,
-        Guid sessionId,
-        bool alreadySaved,
-        double errorThresholdPercent,
-        NoiseSettings noise,
-        IInfoDialogService infoDialogService)
+    public PracticeResultWindowViewModel CreatePracticeResult(PracticeResult result)
     {
-        return new PracticeResultWindowViewModel(
-            result,
-            characterWpm,
-            averageWpm,
-            sessionId,
-            alreadySaved,
-            errorThresholdPercent,
-            noise,
-            _confusionExtractor,
-            _statisticsService,
-            infoDialogService);
+        return new PracticeResultWindowViewModel(result);
     }
 
     public UiSettingsDialogViewModel CreateUiSettings(UiPreferences current)

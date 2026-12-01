@@ -405,6 +405,9 @@ public sealed class MainWindowViewModelTests
             practiceController,
             Substitute.For<IPracticeResultWindowService>(),
             configService,
+            Substitute.For<IPracticeResultStatisticsService>(),
+            Substitute.For<IConfusionObservationExtractor>(),
+            infoDialogService ?? Substitute.For<IInfoDialogService>(),
             Substitute.For<ILogger<PracticeViewModel>>());
         return new MainWindowViewModel(
             practiceController,

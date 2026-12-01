@@ -51,15 +51,15 @@ public sealed partial class UserJourneyScenarios
         await app.CloseResult(result);
         await app.Practice("TEST");
         result = await app.Result();
-        ScenarioDesktop.Click(result, "Save results");
+        await app.CloseResult(result);
+        ScenarioDesktop.Click(app.Main, "Save result");
         var info = await app.Dialog<InfoDialog>();
         var vm = (InfoDialogViewModel)info.DataContext!;
         Assert.AreEqual("Database location", vm.DetailHeading);
         Assert.AreEqual(app.Services.GetRequiredService<IPracticeResultStatisticsService>().DatabasePath, vm.DetailMessage);
         Assert.IsTrue(ScenarioDesktop.Controls<SelectableTextBlock>(info).Any(t => t.Text == vm.DetailMessage));
         ScenarioDesktop.Click(info, "Do not show again");
-        await ScenarioDesktop.Until(() => !((PracticeResultWindowViewModel)result.DataContext!).IsSaving, "suppress results notification");
-        await app.CloseResult(result);
+        await ScenarioDesktop.Until(() => !app.ViewModel.Practice.SaveResultCommand.IsRunning, "suppress results notification");
         Assert.IsTrue(app.Configuration.IsDialogSuppressed("ResultsSaved"));
         await ScoreAndSave(app, "TEST");
         Assert.HasCount(3, await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync());
@@ -79,7 +79,7 @@ public sealed partial class UserJourneyScenarios
         await app.CloseResult(result);
         Assert.AreEqual(16, app.ViewModel.Practice.NextAverageWpm);
         result = await app.Result();
-        Assert.IsFalse(ScenarioDesktop.Button(result, "Save results").IsEffectivelyEnabled);
+        Assert.IsFalse(ScenarioDesktop.Button(app.Main, "Save result").IsEffectivelyEnabled);
         await app.CloseResult(result);
         Assert.AreEqual(16, app.ViewModel.Practice.NextAverageWpm);
         var records = await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync();

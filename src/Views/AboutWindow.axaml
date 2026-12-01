@@ -80,7 +80,7 @@
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Accuracy scoring with sent/received diff and error threshold"/>
+                        <TextBlock Grid.Column="1" Text="Accuracy scoring with sent/received diff and error threshold; Save result, next to Check result in the main window, keeps the checked session in your statistics"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>

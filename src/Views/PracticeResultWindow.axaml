@@ -8,20 +8,6 @@
         WindowStartupLocation="CenterOwner"
         Title="Practice Result">
 
-    <Window.Styles>
-        <Style Selector="Button.save-results-button">
-            <Setter Property="Background" Value="#1E88E5"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#1565C0"/>
-        </Style>
-
-        <Style Selector="Button.save-results-button:disabled">
-            <Setter Property="Background" Value="#7A7A7A"/>
-            <Setter Property="Foreground" Value="#E0E0E0"/>
-            <Setter Property="BorderBrush" Value="#666666"/>
-        </Style>
-    </Window.Styles>
-
     <Grid RowDefinitions="*,Auto" Margin="12">
         <Border Grid.Row="0" BorderBrush="#2c2c2c" BorderThickness="1" CornerRadius="0">
             <Grid RowDefinitions="Auto,*">
@@ -71,17 +57,18 @@
             </Border>
 
             <Button Grid.Column="1"
-                    Classes="save-results-button"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
                     VerticalContentAlignment="Center"
                     Padding="14,8"
                     MinWidth="120"
+                    IsDefault="True"
+                    IsCancel="True"
                     Background="#1D4ED8"
-                    Foreground="White"                    
-                    Command="{Binding SaveResultsCommand}"
-                    Content="Save results"/>
+                    Foreground="White"
+                    Command="{Binding CloseCommand}"
+                    Content="Close"/>
         </Grid>
     </Grid>
 </Window>

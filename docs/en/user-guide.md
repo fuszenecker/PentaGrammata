@@ -59,6 +59,7 @@ From top to bottom:
 - **Practice / Stop:** starts the session; Stop ends it early.
 - **You received:** the box you type into while listening. The round **⋯** button next to it opens the Morse settings.
 - **Check result:** scores the copy and opens the result window.
+- **Save result:** saves the checked result of the session to your statistics (see below).
 - **Status bar:** on the left, the countdown and the state of the session; on the right, the speed the **next** session will use (`Char 20 WPM / Avg 15 WPM`) and, while noise or QSB is on, the signal-to-noise ratio and the fade depth it will use (`/ SNR 12 dB / QSB 10 dB`). With auto-adjust these change after every saved session.
 
 ## 3. A practice session step by step
@@ -71,8 +72,8 @@ From top to bottom:
 
 ![Typing the copy during the session](../images/main-window-copied.png)
 
-6. Press **Check result**. The result window opens ([chapter 4](#4-reading-the-result)).
-7. In the result window press **Save results** to keep the session in your statistics. **Only saved sessions count**: they feed the trends, the correlation, the confusion matrix and the auto-adjust. A session can be saved once; correcting the copy after saving does not save it again.
+6. Press **Check result**. The result window opens ([chapter 4](#4-reading-the-result)); close it with its **Close** button.
+7. Press **Save result**, next to Check result, to keep the session in your statistics. **Only saved sessions count**: they feed the trends, the correlation, the confusion matrix and the auto-adjust. It saves the result you checked, so it is enabled only after a check; if you correct the copy afterwards, check it again before saving. A session can be saved once; correcting the copy after saving does not save it again.
 
 After saving, the status bar shows what the next session will use. In the picture below auto-adjust moved the average speed from 15 to 16 WPM and lowered the signal-to-noise ratio from 12 to 9 dB after a successful session:
 
@@ -101,6 +102,8 @@ At the bottom:
 - **Error rate:** errors ÷ symbol count × 100 %. The session **passes** when this is at or below the error threshold set in the Morse settings (10 % by default); the rate is shown in red when the session failed.
 
 In the example, the fourth character of the first group was copied wrongly (one substitution, in gold) and the last two characters of the last group were missed (two deletions, in red): 3 errors out of 50 symbols, 6 %, below the 10 % threshold, so the session passed.
+
+The window only shows the result: **Close** (or Esc) takes you back to the main window, where **Save result** saves it.
 
 ## 5. What to practise: topics
 
@@ -329,7 +332,7 @@ Every service is registered in `Composition/ServiceCollectionExtensions.cs`; the
 | What you see | Where it lives |
 |------|--------------|
 | Main window, menu, status bar | `Views/MainWindow.axaml`, `ViewModels/MainWindowViewModel.cs`, `ViewModels/PracticeViewModel.cs` |
-| Practice button, countdown, Check result | `PracticeViewModel` → `Services/PracticeController.cs` |
+| Practice button, countdown, Check result, Save result | `PracticeViewModel` → `Services/PracticeController.cs` |
 | The text of a session | `Services/PracticeTextGeneratorFactory.cs` picks the generator of the topic; groups come from `IMorseGenerator`, callsigns from the patterns, repetition and multi-word joining from `Services/PracticeItems.cs` |
 | Morse audio | `Players/MorsePlayer.cs` renders the tone with Farnsworth timing (`MorseSignalRenderer`), adds QSB (`QsbFader`), noise, band-pass filter, AGC and APF (`BandPassFilter`, `AutomaticGainControl`, the noise generators); `AudioPlayerFactory` picks `WindowsAudioPlayer` (NAudio), `LinuxAudioPlayer` or `MacOSAudioPlayer` |
 | Distortion warning in the settings | `Services/AudioHeadroomAnalyzer.cs` |
@@ -338,7 +341,7 @@ Every service is registered in `Composition/ServiceCollectionExtensions.cs`; the
 | Saving a session | `Stores/PracticeResultStatisticsStore.cs` (SQLite, `practice-results.db`) behind `IPracticeResultStatisticsService` |
 | Auto-adjust | `PracticeController.RecordSavedResult` asks `Services/DynamicDifficultyAdjuster.cs` for one harder/easier decision and moves the WPM, SNR and QSB depth |
 
-A session in one sentence: `PracticeController.StartAsync` asks the topic's generator for text, splits it into what is **played** (every repetition) and what is **checked** (each item once), hands the played text to the `MorsePlayer` with the speeds and receiver levels of this session, and keeps the checked text for `BuildResultAsync`, which the result window shows and saves.
+A session in one sentence: `PracticeController.StartAsync` asks the topic's generator for text, splits it into what is **played** (every repetition) and what is **checked** (each item once), hands the played text to the `MorsePlayer` with the speeds and receiver levels of this session, and keeps the checked text for `BuildResultAsync`, whose result the result window shows and the main window's Save result saves.
 
 ### Settings and persistence
 

@@ -112,7 +112,7 @@ public sealed partial class UserJourneyScenarios
         await app.Practice("TEXT");
         result = await app.Result();
         Assert.AreEqual("1", ((PracticeResultWindowViewModel)result.DataContext!).ErrorsText);
-        Assert.IsTrue(ScenarioDesktop.Button(result, "Save results").IsEffectivelyEnabled);
+        Assert.IsTrue(ScenarioDesktop.Button(app.Main, "Save result").IsEffectivelyEnabled);
         await app.CloseResult(result);
     });
 

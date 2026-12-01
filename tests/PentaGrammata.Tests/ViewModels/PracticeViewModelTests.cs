@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NSubstitute;
 using AppConfig = PentaGrammata.Configuration.AppConfiguration;
 using PentaGrammata.Configuration;
+using PentaGrammata.Exceptions;
 using PentaGrammata.Interfaces;
 using PentaGrammata.Presentation;
 using PentaGrammata.Models;
@@ -187,9 +188,6 @@ public sealed class PracticeViewModelTests
         var result = new PracticeResult { CharacterCount = 10, ErrorCount = 1, ErrorRatePercent = 10, IsSuccessful = true };
         practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
-        practiceController.LastUsedCharacterWpm.Returns(20);
-        practiceController.LastUsedAverageWpm.Returns(15);
-        resultWindowService.ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>()).Returns(Task.FromResult(false));
 
         var sut = CreateSut(practiceController, resultWindowService);
         sut.ReceivedText = "RX";
@@ -197,135 +195,161 @@ public sealed class PracticeViewModelTests
         await sut.OpenResultWindowAsync();
 
         await practiceController.Received(1).BuildResultAsync("RX");
-        await resultWindowService.Received(1).ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>());
+        await resultWindowService.Received(1).ShowPracticeResultAsync(result);
     }
 
     [TestMethod]
-    public async Task OpenResultWindowAsync_WhenSaved_MarksSessionSavedSoReopenPassesAlreadySaved()
+    public async Task SaveResultCommand_IsEnabledOnlyAfterTheCopyWasChecked()
     {
         var practiceController = CreateController();
-        var resultWindowService = Substitute.For<IPracticeResultWindowService>();
-
+        practiceController.StartAsync().Returns(Task.CompletedTask);
+        practiceController.LastGeneratedText.Returns(string.Empty);
         var result = new PracticeResult { CharacterCount = 10, ErrorCount = 1, ErrorRatePercent = 10, IsSuccessful = true };
         practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
-        practiceController.LastUsedCharacterWpm.Returns(20);
-        practiceController.LastUsedAverageWpm.Returns(15);
-        resultWindowService.ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), Arg.Any<bool>(), 10, Arg.Any<NoiseSettings>())
-            .Returns(true, false);
 
-        var sut = CreateSut(practiceController, resultWindowService);
+        var sut = CreateSut(practiceController);
+        await sut.StartPracticeAsync();
         sut.ReceivedText = "RX";
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
 
         await sut.OpenResultWindowAsync();
-        await sut.OpenResultWindowAsync();
 
-        // The save state is the VM's own: the first open reports alreadySaved=false, the
-        // reopen (same session, already saved) reports true.
-        await resultWindowService.Received(1).ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>());
-        await resultWindowService.Received(1).ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), true, 10, Arg.Any<NoiseSettings>());
-        var sessionIds = resultWindowService.ReceivedCalls()
-            .Where(call => call.GetMethodInfo().Name == nameof(IPracticeResultWindowService.ShowPracticeResultAsync))
-            .Select(call => (Guid)call.GetArguments()[3]!)
-            .ToArray();
-        Assert.AreEqual(sessionIds[0], sessionIds[1]);
-        await practiceController.Received(1).BuildResultAsync("RX");
-        practiceController.Received(1).CreateSettingsSnapshot();
+        Assert.IsTrue(sut.SaveResultCommand.CanExecute(null));
     }
 
     [TestMethod]
-    public async Task OpenResultWindowAsync_AfterTheCopyIsCorrected_ScoresAndShowsTheCorrectedCopy()
+    public async Task SaveResultAsync_SavesTheCheckedResultOnce_WithTheWpmAndLevelsActuallyUsed()
+    {
+        var practiceController = CreateController();
+        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
+        var infoDialogService = Substitute.For<IInfoDialogService>();
+        statisticsService.DatabasePath.Returns("/tmp/practice-results.db");
+        var result = new PracticeResult { CharacterCount = 8, ErrorCount = 2, ErrorRatePercent = 25, IsSuccessful = false };
+        practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
+        practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
+        practiceController.LastUsedCharacterWpm.Returns(24);
+        practiceController.LastUsedAverageWpm.Returns(18);
+        practiceController.LastUsedNoise.Returns(new NoiseSettings { LevelDb = -12, QsbEnabled = true, QsbDepthDb = 9 });
+        practiceController.CurrentAverageWpm.Returns(18, 17);
+
+        var sut = CreateSut(practiceController, statisticsService: statisticsService, infoDialogService: infoDialogService);
+        sut.ReceivedText = "RX";
+        await sut.OpenResultWindowAsync();
+
+        await sut.SaveResultCommand.ExecuteAsync(null);
+
+        await statisticsService.Received(1).SaveAsync(
+            Arg.Is<PracticeResultStatisticsRecord>(record =>
+                record.CharacterWpm == 24 && record.AverageWpm == 18
+                && record.CharacterCount == 8 && record.ErrorCount == 2 && record.ErrorRatePercent == 25
+                && record.ErrorThresholdPercent == 10
+                && record.NoiseLevelDb == -12 && record.QsbEnabled && record.QsbDepthDb == 9),
+            Arg.Any<CancellationToken>());
+        await infoDialogService.Received(1).ShowInfoAsync("Results saved", "Statistics were saved to:\n/tmp/practice-results.db", "ResultsSaved", "Database location");
+        // Saving is what moves the auto-adjusted speed; the status bar shows the new one.
+        practiceController.Received(1).RecordSavedResult(result);
+        Assert.AreEqual(17, sut.NextAverageWpm);
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
+
+        // Checking again after the save does not make the session savable again.
+        await sut.OpenResultWindowAsync();
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
+    }
+
+    [TestMethod]
+    public async Task SaveResultAsync_WhenSaveFails_ShowsErrorAndKeepsSaveEnabled()
+    {
+        var practiceController = CreateController();
+        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
+        var infoDialogService = Substitute.For<IInfoDialogService>();
+        statisticsService.SaveAsync(Arg.Any<PracticeResultStatisticsRecord>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new StatisticsStoreException(
+                "Could not save practice statistics.",
+                new IOException("Database is locked"))));
+        var result = new PracticeResult { CharacterCount = 8, ErrorCount = 2, ErrorRatePercent = 25, IsSuccessful = false };
+        practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
+        practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
+
+        var sut = CreateSut(practiceController, statisticsService: statisticsService, infoDialogService: infoDialogService);
+        sut.ReceivedText = "RX";
+        await sut.OpenResultWindowAsync();
+
+        await sut.SaveResultCommand.ExecuteAsync(null);
+
+        await infoDialogService.Received(1).ShowInfoAsync("Save failed", "Could not save statistics:\nDatabase is locked");
+        practiceController.DidNotReceive().RecordSavedResult(Arg.Any<PracticeResult>());
+        Assert.IsTrue(sut.SaveResultCommand.CanExecute(null));
+    }
+
+    [TestMethod]
+    public async Task SaveResultCommand_AfterTheCopyIsCorrected_IsDisabledUntilCheckedAgain_ThenSavesTheCorrection()
     {
         var practiceController = CreateController();
         var resultWindowService = Substitute.For<IPracticeResultWindowService>();
+        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
 
         var wrong = new PracticeResult { CharacterCount = 4, ErrorCount = 1, ErrorRatePercent = 25, IsSuccessful = false };
         var corrected = new PracticeResult { CharacterCount = 4, ErrorCount = 0, ErrorRatePercent = 0, IsSuccessful = true };
         practiceController.BuildResultAsync("TEXT").Returns(Task.FromResult(wrong));
         practiceController.BuildResultAsync("TEST").Returns(Task.FromResult(corrected));
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
-        practiceController.LastUsedCharacterWpm.Returns(20);
-        practiceController.LastUsedAverageWpm.Returns(15);
-        resultWindowService.ShowPracticeResultAsync(Arg.Any<PracticeResult>(), 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>())
-            .Returns(Task.FromResult(false));
 
-        var sut = CreateSut(practiceController, resultWindowService);
+        var sut = CreateSut(practiceController, resultWindowService, statisticsService: statisticsService);
         sut.ReceivedText = "TEXT";
         await sut.OpenResultWindowAsync();
 
         sut.ReceivedText = "TEST";
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
+
         await sut.OpenResultWindowAsync();
         // Reopening without another correction reuses the corrected result.
         await sut.OpenResultWindowAsync();
+        await sut.SaveResultCommand.ExecuteAsync(null);
 
         await practiceController.Received(1).BuildResultAsync("TEXT");
         await practiceController.Received(1).BuildResultAsync("TEST");
-        await resultWindowService.Received(1).ShowPracticeResultAsync(wrong, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>());
-        await resultWindowService.Received(2).ShowPracticeResultAsync(corrected, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>());
-    }
-
-    [TestMethod]
-    public async Task OpenResultWindowAsync_RecordsTheResultForAutoAdjustOnlyWhenSaved()
-    {
-        var practiceController = CreateController();
-        var resultWindowService = Substitute.For<IPracticeResultWindowService>();
-
-        var wrong = new PracticeResult { CharacterCount = 4, ErrorCount = 1, ErrorRatePercent = 25, IsSuccessful = false };
-        var corrected = new PracticeResult { CharacterCount = 4, ErrorCount = 0, ErrorRatePercent = 0, IsSuccessful = true };
-        practiceController.BuildResultAsync("TEXT").Returns(Task.FromResult(wrong));
-        practiceController.BuildResultAsync("TEST").Returns(Task.FromResult(corrected));
-        practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
-        practiceController.LastUsedCharacterWpm.Returns(20);
-        practiceController.LastUsedAverageWpm.Returns(15);
-        practiceController.CurrentAverageWpm.Returns(15, 16);
-        // The checked-but-unsaved wrong copy, then the saved correction, then a reopen.
-        resultWindowService.ShowPracticeResultAsync(Arg.Any<PracticeResult>(), 20, 15, Arg.Any<Guid>(), Arg.Any<bool>(), 10, Arg.Any<NoiseSettings>())
-            .Returns(false, true, true);
-
-        var sut = CreateSut(practiceController, resultWindowService);
-        sut.ReceivedText = "TEXT";
-        await sut.OpenResultWindowAsync();
-        practiceController.DidNotReceive().RecordSavedResult(Arg.Any<PracticeResult>());
-
-        sut.ReceivedText = "TEST";
-        await sut.OpenResultWindowAsync();
-        await sut.OpenResultWindowAsync();
-
-        // Only the saved result decides, once, and the status bar shows the new speed.
+        await resultWindowService.Received(1).ShowPracticeResultAsync(wrong);
+        await resultWindowService.Received(2).ShowPracticeResultAsync(corrected);
+        await statisticsService.Received(1).SaveAsync(
+            Arg.Is<PracticeResultStatisticsRecord>(record => record.ErrorCount == 0), Arg.Any<CancellationToken>());
         practiceController.Received(1).RecordSavedResult(corrected);
         practiceController.DidNotReceive().RecordSavedResult(wrong);
-        Assert.AreEqual(16, sut.NextAverageWpm);
     }
 
     [TestMethod]
     public async Task StartPracticeAsync_ResetsResultSavedStateForTheNewSession()
     {
         var practiceController = CreateController();
-        var resultWindowService = Substitute.For<IPracticeResultWindowService>();
+        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
         practiceController.StartAsync().Returns(Task.CompletedTask);
         practiceController.LastGeneratedText.Returns(string.Empty);
 
         var result = new PracticeResult { CharacterCount = 10, ErrorCount = 1, ErrorRatePercent = 10, IsSuccessful = true };
         practiceController.BuildResultAsync("RX").Returns(Task.FromResult(result));
         practiceController.CreateSettingsSnapshot().Returns(CreateConfig("Default", 5, 20, 15));
-        practiceController.LastUsedCharacterWpm.Returns(20);
-        practiceController.LastUsedAverageWpm.Returns(15);
-        resultWindowService.ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), Arg.Any<bool>(), 10, Arg.Any<NoiseSettings>())
-            .Returns(true, false);
 
-        var sut = CreateSut(practiceController, resultWindowService);
+        var sut = CreateSut(practiceController, statisticsService: statisticsService);
         sut.ReceivedText = "RX";
-
-        // Save the first session's result (alreadySaved=false -> true).
         await sut.OpenResultWindowAsync();
+        await sut.SaveResultCommand.ExecuteAsync(null);
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
 
-        // A new session resets the per-session save state (and clears ReceivedText), so the
-        // next result open is not treated as already saved even though the prior session was.
+        // A new session resets the per-session save state (and clears ReceivedText), so its
+        // result can be saved after a check, under a new session ID.
         await sut.StartPracticeAsync();
+        Assert.IsFalse(sut.SaveResultCommand.CanExecute(null));
         sut.ReceivedText = "RX";
         await sut.OpenResultWindowAsync();
+        Assert.IsTrue(sut.SaveResultCommand.CanExecute(null));
+        await sut.SaveResultCommand.ExecuteAsync(null);
 
-        await resultWindowService.Received(2).ShowPracticeResultAsync(result, 20, 15, Arg.Any<Guid>(), false, 10, Arg.Any<NoiseSettings>());
+        var sessionIds = statisticsService.ReceivedCalls()
+            .Where(call => call.GetMethodInfo().Name == nameof(IPracticeResultStatisticsService.SaveAsync))
+            .Select(call => ((PracticeResultStatisticsRecord)call.GetArguments()[0]!).SessionId)
+            .ToArray();
+        Assert.HasCount(2, sessionIds);
+        Assert.AreNotEqual(sessionIds[0], sessionIds[1]);
     }
 
     [TestMethod]
@@ -369,6 +393,7 @@ public sealed class PracticeViewModelTests
             new("Default", "ABCDE"),
         });
         practiceController.SelectedCharacterSet.Returns("Default");
+        practiceController.LastUsedNoise.Returns(new NoiseSettings());
         return practiceController;
     }
 
@@ -376,12 +401,17 @@ public sealed class PracticeViewModelTests
         IPracticeController practiceController,
         IPracticeResultWindowService? resultWindowService = null,
         bool revealSentText = true,
-        bool revealInLowercase = false)
+        bool revealInLowercase = false,
+        IPracticeResultStatisticsService? statisticsService = null,
+        IInfoDialogService? infoDialogService = null)
     {
         return new PracticeViewModel(
             practiceController,
             resultWindowService ?? Substitute.For<IPracticeResultWindowService>(),
             CreateConfigService(revealSentText, revealInLowercase),
+            statisticsService ?? Substitute.For<IPracticeResultStatisticsService>(),
+            Substitute.For<IConfusionObservationExtractor>(),
+            infoDialogService ?? Substitute.For<IInfoDialogService>(),
             Substitute.For<ILogger<PracticeViewModel>>());
     }
 

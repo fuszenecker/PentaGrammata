@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.5.1
+
+- **Save result in the main window:** the result is now saved with the **Save result** button next to **Check result** in the main window; the result window only shows the result and closes with **Close** (or Esc). Save result saves the checked copy: it is enabled after a check, and a correction to the copy needs another check before saving. A session is still saved once.
+
 ## 2.5.0
 
 - **Error rate axis ceiling:** the error rate axis of the Trends chart now stretches to fit your sessions, in steps of 5 %, up to a ceiling you set in the UI settings (**Error rate axis ceiling**, 5 to 100 %, default 25 %). Until now it was fixed at 25 %.

@@ -1,10 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using NSubstitute;
-using PentaGrammata.Configuration;
-using PentaGrammata.Exceptions;
-using PentaGrammata.Interfaces;
 using PentaGrammata.Models;
-using PentaGrammata.Presentation;
 using PentaGrammata.ViewModels;
 
 namespace PentaGrammata.Tests.ViewModels;
@@ -15,8 +10,6 @@ public sealed class PracticeResultWindowViewModelTests
     [TestMethod]
     public void Constructor_MapsRowsAndSummaryFields()
     {
-        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
-        var infoDialogService = Substitute.For<IInfoDialogService>();
         var result = new PracticeResult
         {
             CharacterCount = 12,
@@ -34,7 +27,7 @@ public sealed class PracticeResultWindowViewModelTests
             ],
         };
 
-        var sut = new PracticeResultWindowViewModel(result, 20, 15, Guid.NewGuid(), false, 10.0, new NoiseSettings(), Substitute.For<IConfusionObservationExtractor>(), statisticsService, infoDialogService);
+        var sut = new PracticeResultWindowViewModel(result);
 
         Assert.HasCount(1, sut.Rows);
         Assert.AreEqual("ABC", sut.Rows[0].SentGroup);
@@ -48,8 +41,6 @@ public sealed class PracticeResultWindowViewModelTests
     [TestMethod]
     public void Constructor_ParsesDifferenceIntoColoredSegments()
     {
-        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
-        var infoDialogService = Substitute.For<IInfoDialogService>();
         var result = new PracticeResult
         {
             CharacterCount = 5,
@@ -67,7 +58,7 @@ public sealed class PracticeResultWindowViewModelTests
             ],
         };
 
-        var sut = new PracticeResultWindowViewModel(result, 20, 15, Guid.NewGuid(), false, 10.0, new NoiseSettings(), Substitute.For<IConfusionObservationExtractor>(), statisticsService, infoDialogService);
+        var sut = new PracticeResultWindowViewModel(result);
         var segments = sut.Rows[0].DifferenceSegments;
 
         Assert.HasCount(5, segments);
@@ -122,76 +113,15 @@ public sealed class PracticeResultWindowViewModelTests
     }
 
     [TestMethod]
-    public async Task SaveResultsCommand_SavesOnce_AndDisablesAfterCompletion()
+    public void CloseCommand_RaisesCloseRequested()
     {
-        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
-        var infoDialogService = Substitute.For<IInfoDialogService>();
-        statisticsService.DatabasePath.Returns("/tmp/practice-results.db");
-        var result = new PracticeResult
-        {
-            CharacterCount = 8,
-            ErrorCount = 2,
-            ErrorRatePercent = 25,
-            IsSuccessful = false,
-        };
+        var sut = new PracticeResultWindowViewModel(new PracticeResult());
+        var closeRequests = 0;
+        sut.CloseRequested += () => closeRequests++;
 
-        var sut = new PracticeResultWindowViewModel(result, 24, 18, Guid.NewGuid(), false, 10.0, new NoiseSettings(), Substitute.For<IConfusionObservationExtractor>(), statisticsService, infoDialogService);
+        sut.CloseCommand.Execute(null);
 
-        Assert.IsTrue(sut.SaveResultsCommand.CanExecute(null));
-
-        await sut.SaveResultsCommand.ExecuteAsync(null);
-
-        await statisticsService.Received(1).SaveAsync(Arg.Any<PracticeResultStatisticsRecord>(), Arg.Any<CancellationToken>());
-        await infoDialogService.Received(1).ShowInfoAsync("Results saved", "Statistics were saved to:\n/tmp/practice-results.db", "ResultsSaved", "Database location");
-        Assert.IsTrue(sut.IsSaveCompleted);
-        Assert.IsFalse(sut.SaveResultsCommand.CanExecute(null));
-    }
-
-    [TestMethod]
-    public async Task SaveResultsCommand_WhenSaveFails_ShowsErrorAndKeepsSaveEnabled()
-    {
-        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
-        var infoDialogService = Substitute.For<IInfoDialogService>();
-        statisticsService.SaveAsync(Arg.Any<PracticeResultStatisticsRecord>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new StatisticsStoreException(
-                "Could not save practice statistics.",
-                new IOException("Database is locked"))));
-
-        var result = new PracticeResult
-        {
-            CharacterCount = 8,
-            ErrorCount = 2,
-            ErrorRatePercent = 25,
-            IsSuccessful = false,
-        };
-
-        var sut = new PracticeResultWindowViewModel(result, 24, 18, Guid.NewGuid(), false, 10.0, new NoiseSettings(), Substitute.For<IConfusionObservationExtractor>(), statisticsService, infoDialogService);
-
-        await sut.SaveResultsCommand.ExecuteAsync(null);
-
-        Assert.IsFalse(sut.IsSaveCompleted);
-        Assert.IsFalse(sut.IsSaving);
-        Assert.IsTrue(sut.SaveResultsCommand.CanExecute(null));
-        await infoDialogService.Received(1).ShowInfoAsync("Save failed", "Could not save statistics:\nDatabase is locked");
-    }
-
-    [TestMethod]
-    public void Constructor_WhenAlreadySaved_SaveCommandIsDisabled()
-    {
-        var statisticsService = Substitute.For<IPracticeResultStatisticsService>();
-        var infoDialogService = Substitute.For<IInfoDialogService>();
-        var result = new PracticeResult
-        {
-            CharacterCount = 8,
-            ErrorCount = 2,
-            ErrorRatePercent = 25,
-            IsSuccessful = false,
-        };
-
-        var sut = new PracticeResultWindowViewModel(result, 24, 18, Guid.NewGuid(), true, 10.0, new NoiseSettings(), Substitute.For<IConfusionObservationExtractor>(), statisticsService, infoDialogService);
-
-        Assert.IsTrue(sut.IsSaveCompleted);
-        Assert.IsFalse(sut.SaveResultsCommand.CanExecute(null));
+        Assert.AreEqual(1, closeRequests);
     }
 
     [TestMethod]
@@ -203,8 +133,7 @@ public sealed class PracticeResultWindowViewModelTests
             Rows = [new PracticeResultRow { SentGroup = "new_york", ReceivedGroup = "new_yorx", Difference = "... ...[!K]" }],
         };
 
-        var sut = new PracticeResultWindowViewModel(result, 20, 15, Guid.NewGuid(), false, 10.0, new NoiseSettings(),
-            Substitute.For<IConfusionObservationExtractor>(), Substitute.For<IPracticeResultStatisticsService>(), Substitute.For<IInfoDialogService>());
+        var sut = new PracticeResultWindowViewModel(result);
 
         Assert.AreEqual("NEW\u00A0YORK", sut.Rows[0].SentGroup);
         Assert.AreEqual("NEW\u00A0YORX", sut.Rows[0].ReceivedGroup);
@@ -222,16 +151,6 @@ public sealed class PracticeResultWindowViewModelTests
             Rows = [new PracticeResultRow { SentGroup = "a", ReceivedGroup = "b", Difference = difference }],
         };
 
-        return new PracticeResultWindowViewModel(
-            result,
-            20,
-            15,
-            Guid.NewGuid(),
-            false,
-            10.0,
-            new NoiseSettings(),
-            Substitute.For<IConfusionObservationExtractor>(),
-            Substitute.For<IPracticeResultStatisticsService>(),
-            Substitute.For<IInfoDialogService>());
+        return new PracticeResultWindowViewModel(result);
     }
 }

@@ -2,74 +2,32 @@ using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 
-using PentaGrammata.Configuration;
-using PentaGrammata.Exceptions;
-using PentaGrammata.Interfaces;
 using PentaGrammata.Models;
 using PentaGrammata.Services;
-using PentaGrammata.Presentation;
 
 namespace PentaGrammata.ViewModels;
 
+/// <summary>
+/// Shows a checked practice result: the sent and received items side by side with their
+/// differences and the summary. It only displays; saving the result is the main window's
+/// "Save result" button (<see cref="PracticeViewModel.SaveResultCommand"/>).
+/// </summary>
 public sealed class PracticeResultWindowViewModel : ViewModelBase
 {
-    private readonly IPracticeResultStatisticsService _statisticsService;
-    private readonly IInfoDialogService _infoDialogService;
-    private readonly PracticeResultStatisticsRecord _record;
-    private bool _isSaving;
-    private bool _isSaveCompleted;
-
     public ObservableCollection<PracticeResultRowViewModel> Rows { get; }
 
     public string CharacterCountText { get; }
     public string ErrorsText { get; }
     public string ErrorRateText { get; }
     public StatusLevel ResultStatus { get; }
-    public IAsyncRelayCommand SaveResultsCommand { get; }
+    public IRelayCommand CloseCommand { get; }
 
-    public bool IsSaveCompleted
+    public event Action? CloseRequested;
+
+    public PracticeResultWindowViewModel(PracticeResult result)
     {
-        get => _isSaveCompleted;
-        private set
-        {
-            if (SetProperty(ref _isSaveCompleted, value))
-            {
-                SaveResultsCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
-
-    public bool IsSaving
-    {
-        get => _isSaving;
-        private set
-        {
-            if (SetProperty(ref _isSaving, value))
-            {
-                SaveResultsCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
-
-    public PracticeResultWindowViewModel(
-        PracticeResult result,
-        int characterWpm,
-        int averageWpm,
-        Guid sessionId,
-        bool alreadySaved,
-        double errorThresholdPercent,
-        NoiseSettings noise,
-        IConfusionObservationExtractor confusionExtractor,
-        IPracticeResultStatisticsService statisticsService,
-        IInfoDialogService infoDialogService)
-    {
-        _statisticsService = statisticsService;
-        _infoDialogService = infoDialogService;
-        _isSaveCompleted = alreadySaved;
-
         Rows = new ObservableCollection<PracticeResultRowViewModel>(
             result.Rows.Select(row => new PracticeResultRowViewModel
             {
@@ -84,79 +42,7 @@ public sealed class PracticeResultWindowViewModel : ViewModelBase
         ErrorsText = result.ErrorCount.ToString(CultureInfo.InvariantCulture);
         ErrorRateText = $"{result.ErrorRatePercent:F2}%";
         ResultStatus = result.IsSuccessful ? StatusLevel.Success : StatusLevel.Error;
-        // UTC so the recorded timestamp is consistent with the UTC basis used for confusion
-        // half-life decay, regardless of the user's locale.
-        var recordedAt = DateTimeOffset.UtcNow;
-
-        _record = new PracticeResultStatisticsRecord
-        {
-            SessionId = sessionId,
-            RecordedAt = recordedAt,
-            CharacterWpm = characterWpm,
-            AverageWpm = averageWpm,
-            CharacterCount = result.CharacterCount,
-            ErrorCount = result.ErrorCount,
-            ErrorRatePercent = result.ErrorRatePercent,
-            ErrorThresholdPercent = errorThresholdPercent,
-            QsbEnabled = noise.QsbEnabled,
-            QsbDepthDb = noise.QsbDepthDb,
-            QsbPeriodSeconds = noise.QsbPeriodSeconds,
-            NoiseType = noise.Type,
-            NoiseLevelDb = noise.LevelDb,
-            NoiseBandwidthHz = noise.BandwidthHz,
-            AgcEnabled = noise.AgcEnabled,
-            AgcDelaySeconds = noise.AgcDelaySeconds,
-            AgcMaxGainDb = noise.AgcMaxGainDb,
-            ApfEnabled = noise.ApfEnabled,
-            ApfBandwidthHz = noise.ApfBandwidthHz,
-            ApfPeakGainDb = noise.ApfPeakGainDb,
-            Confusions = confusionExtractor.Extract(result.Rows, recordedAt)
-        };
-
-        SaveResultsCommand = new AsyncRelayCommand(SaveResultsAsync, CanSaveResults);
-    }
-
-    private bool CanSaveResults()
-    {
-        return !IsSaving && !IsSaveCompleted;
-    }
-
-    private async Task SaveResultsAsync()
-    {
-        if (!CanSaveResults())
-        {
-            return;
-        }
-
-        IsSaving = true;
-        try
-        {
-            await _statisticsService.SaveAsync(_record);
-            IsSaveCompleted = true;
-            await _infoDialogService.ShowInfoAsync(
-                "Results saved",
-                $"Statistics were saved to:\n{_statisticsService.DatabasePath}",
-                "ResultsSaved",
-                detailHeading: "Database location");
-        }
-        catch (StatisticsStoreException ex)
-        {
-            await ShowSaveFailedAsync(ex);
-        }
-        finally
-        {
-            IsSaving = false;
-        }
-    }
-
-    private Task ShowSaveFailedAsync(StatisticsStoreException ex)
-    {
-        // Surface the underlying cause (e.g. "Database is locked") rather than the
-        // generic wrapper message, without leaking the storage exception type.
-        var detail = ex.InnerException?.Message ?? ex.Message;
-        return _infoDialogService.ShowInfoAsync(
-            "Save failed",
-            $"Could not save statistics:\n{detail}");
+        CloseCommand = new RelayCommand(() => CloseRequested?.Invoke());
     }
 
     private static ObservableCollection<PracticeResultDiffSegmentViewModel> ParseDifferenceSegments(string difference)

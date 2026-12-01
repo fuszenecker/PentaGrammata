@@ -13,6 +13,26 @@ public sealed class HeadlessAvaloniaTests
     private static Task Run(Func<ScenarioDesktop, Task> scenario) => ScenarioRunner.Run(scenario);
 
     [TestMethod]
+    public Task UserSavesFromTheMainWindowOnlyWhatWasChecked() => Run(async app =>
+    {
+        var save = ScenarioDesktop.Button(app.Main, "Save result");
+        Assert.IsFalse(save.IsEffectivelyEnabled);
+        await app.Practice("TEXT");
+        Assert.IsFalse(save.IsEffectivelyEnabled, "Nothing can be saved before the copy is checked.");
+        var result = await app.Result();
+        Assert.IsFalse(ScenarioDesktop.Controls<Button>(result).Any(b => Equals(b.Content, "Save results")));
+        await app.CloseResult(result);
+        Assert.IsFalse(result.IsVisible);
+        Assert.IsTrue(save.IsEffectivelyEnabled);
+        ScenarioDesktop.Text(app.Main, app.Main.FindControl<TextBox>("ReceivedTextBox")!, "TEST");
+        Assert.IsFalse(save.IsEffectivelyEnabled, "A corrected copy must be checked again before it is saved.");
+        result = await app.Result();
+        await app.SaveResult(result);
+        var records = await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync();
+        Assert.AreEqual(0, records.Single().ErrorCount);
+    });
+
+    [TestMethod]
     public Task UserCopiesCustomTextSavesAndReopensResults() => Run(async app =>
     {
         await app.Practice("TEST");
@@ -23,7 +43,7 @@ public sealed class HeadlessAvaloniaTests
         await app.SaveResult(result);
         await app.CloseResult(result);
         result = await app.Result();
-        Assert.IsFalse(ScenarioDesktop.Button(result, "Save results").IsEffectivelyEnabled);
+        Assert.IsFalse(ScenarioDesktop.Button(app.Main, "Save result").IsEffectivelyEnabled);
         await app.CloseResult(result);
         var records = await app.Services.GetRequiredService<IPracticeResultStatisticsService>().GetStatisticsRecordsAsync();
         Assert.HasCount(1, records);
