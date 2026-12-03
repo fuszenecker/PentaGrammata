@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using Avalonia.Platform;
 using PentaGrammata.Models;
 using PentaGrammata.Views.Controls;
@@ -62,6 +63,66 @@ public sealed class ChartRenderingScenarios
         return false;
     }
 
+    /// <summary>
+    /// The mean height of the pixels of a color inside the control, as a fraction of the control's
+    /// height (0 at its top, 1 at its bottom); NaN when the color is not there.
+    /// </summary>
+    private static double MeanHeightOfColorIn(Bitmap frame, Control control, TopLevel window, byte r, byte g, byte b)
+    {
+        var pixels = Pixels(frame);
+        var origin = control.TranslatePoint(new Point(0, 0), window)!.Value;
+        var scale = frame.PixelSize.Width / window.Bounds.Width;
+        var width = frame.PixelSize.Width;
+        var left = (int)(origin.X * scale);
+        var top = (int)(origin.Y * scale);
+        var right = Math.Min(width, (int)((origin.X + control.Bounds.Width) * scale));
+        var bottom = Math.Min(frame.PixelSize.Height, (int)((origin.Y + control.Bounds.Height) * scale));
+        double sum = 0;
+        var count = 0;
+        for (var y = top; y < bottom; y++)
+            for (var x = left; x < right; x++)
+            {
+                var i = (y * width + x) * 4;
+                if (pixels[i] == b && pixels[i + 1] == g && pixels[i + 2] == r && pixels[i + 3] == 255)
+                {
+                    sum += y - top;
+                    count++;
+                }
+            }
+        return count == 0 ? double.NaN : sum / count / (bottom - top);
+    }
+
+    [TestMethod]
+    public Task CorrelationDotsAreScaledToTheCeilingAndTheWorseOnesRideTheTopEdge() => ScenarioRunner.Run(async app =>
+    {
+        app.Menu("C_orrelation");
+        var dialog = await app.Dialog<PentaGrammata.Views.CorrelationDialog>();
+        var chart = ScenarioDesktop.Shown<CorrelationScatterChart>(dialog);
+        Assert.AreEqual(10d, chart.ErrorRateCeilingPercent);
+        var today = new DateTimeOffset(DateTime.Today.AddHours(12));
+        chart.Correlation = new ErrorCorrelation
+        {
+            Points =
+            [
+                // Far above the 10 % ceiling: without it the axis would stretch to 80 %.
+                new() { RecordedAt = today.AddDays(-2), Value = 10, ErrorRatePercent = 80 },
+                new() { RecordedAt = today, Value = 30, ErrorRatePercent = 4 },
+            ],
+        };
+        chart.InvalidateVisual();
+        using var frame = dialog.CaptureRenderedFrame();
+        Assert.IsNotNull(frame);
+
+        // On a 0-10 % axis the 4 % session sits well off the bottom; on 0-80 % it would hug it.
+        var todayHeight = MeanHeightOfColorIn(frame, chart, dialog, 255, 210, 74);
+        Assert.IsTrue(todayHeight is > 0.3 and < 0.75, $"The 4 % session must be drawn on the 0-10 % scale (at {todayHeight:0.00} of the chart).");
+
+        // The 80 % session is drawn on the top edge of the plot instead of above it.
+        var worstHeight = MeanHeightOfColorIn(frame, chart, dialog, 28, 52, 87);
+        Assert.IsTrue(worstHeight is > 0 and < 0.2, $"The session above the ceiling must ride the top edge (at {worstHeight:0.00} of the chart).");
+        ScenarioDesktop.Click(dialog, "Close");
+    }, c => c.UiPreferences.ErrorRateCeilingPercent = 10);
+
     [TestMethod]
     public Task CorrelationDotsUseOpaqueAgeColorsAndTodayIsFullYellow() => ScenarioRunner.Run(async app =>
     {
@@ -86,6 +147,17 @@ public sealed class ChartRenderingScenarios
         Assert.IsTrue(ContainsColor(pixels, 28, 52, 87), "Oldest dots must retain 30 percent of session blue blended into the surface.");
         ScenarioDesktop.Click(dialog, "Close");
     });
+
+    [TestMethod]
+    public Task CorrelationChartsHonorTheErrorRateAxisCeiling() => ScenarioRunner.Run(async app =>
+    {
+        app.Menu("C_orrelation");
+        var dialog = await app.Dialog<PentaGrammata.Views.CorrelationDialog>();
+        var charts = dialog.GetVisualDescendants().OfType<CorrelationScatterChart>().ToArray();
+        Assert.IsEmpty(charts.Where(chart => chart.ErrorRateCeilingPercent != 40).ToArray(),
+            "Every correlation tab must take the error rate axis ceiling of the UI settings.");
+        ScenarioDesktop.Click(dialog, "Close");
+    }, c => c.UiPreferences.ErrorRateCeilingPercent = 40);
 
     [TestMethod]
     public Task OverlappingCorrelationDotsDoNotAccumulateBrightness() => ScenarioRunner.Run(async app =>

@@ -45,7 +45,7 @@
                 <NumericUpDown Grid.Column="1" Width="120"
                                Minimum="5" Maximum="100" Increment="5" FormatString="0"
                                Value="{Binding ErrorRateCeilingPercent}"
-                               ToolTip.Tip="The error rate axis of the Trends chart stretches to fit your sessions, but never above this. Worse sessions ride along the top."/>
+                               ToolTip.Tip="The error rate axis of the Trends and Correlation charts stretches to fit your sessions, but never above this. Worse sessions ride along the top."/>
             </Grid>
         </GroupBox>
 

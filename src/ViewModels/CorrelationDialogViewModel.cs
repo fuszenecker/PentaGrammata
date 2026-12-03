@@ -68,6 +68,12 @@ public sealed class CorrelationDialogViewModel : ViewModelBase
     /// </summary>
     public double ErrorThresholdPercent { get; }
 
+    /// <summary>
+    /// The highest the error rate axis may stretch to (<c>UiPreferences.ErrorRateCeilingPercent</c>),
+    /// shared with the trends chart. Read once when the dialog opens, like the threshold.
+    /// </summary>
+    public double ErrorRateCeilingPercent { get; }
+
     /// <summary>Error rate against average speed.</summary>
     public CorrelationTabViewModel Speed { get; } = new(CorrelationAxis.AverageSpeed, "Speed");
 
@@ -111,6 +117,7 @@ public sealed class CorrelationDialogViewModel : ViewModelBase
             MaxWindowDaysValue);
         _windowDays = configuredWindow;
         ErrorThresholdPercent = _configurationService.Current.Practice.ErrorThreshold;
+        ErrorRateCeilingPercent = _configurationService.Current.UiPreferences.ErrorRateCeilingPercent;
 
         // Persist the clamped value if the configured window was out of range, so the on-disk
         // configuration stays consistent with what the user sees.

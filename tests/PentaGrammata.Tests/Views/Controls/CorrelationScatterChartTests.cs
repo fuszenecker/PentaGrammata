@@ -41,6 +41,45 @@ public sealed class CorrelationScatterChartTests
         Assert.AreEqual(-8, max);
     }
 
+    private static ErrorCorrelationPoint Session(double errorRatePercent) =>
+        new() { RecordedAt = DateTimeOffset.UnixEpoch, Value = 20, ErrorRatePercent = errorRatePercent };
+
+    [TestMethod]
+    public void GetErrorMax_StretchesToTheWorstSessionRoundedUpToFive()
+    {
+        Assert.AreEqual(15, CorrelationScatterChart.GetErrorMax([Session(2), Session(11.5)], 5, 25));
+    }
+
+    [TestMethod]
+    public void GetErrorMax_CleanSessions_StillShowsTheThreshold()
+    {
+        Assert.AreEqual(10, CorrelationScatterChart.GetErrorMax([Session(1)], 8, 25));
+    }
+
+    [TestMethod]
+    [DataRow(25d, 25d)]
+    [DataRow(40d, 40d)]
+    [DataRow(100d, 80d)]
+    public void GetErrorMax_StopsAtTheCeiling(double ceiling, double expected)
+    {
+        Assert.AreEqual(expected, CorrelationScatterChart.GetErrorMax([Session(80)], 5, ceiling));
+    }
+
+    [TestMethod]
+    public void GetErrorMax_ThresholdAboveTheCeiling_StopsAtTheCeiling()
+    {
+        Assert.AreEqual(10, CorrelationScatterChart.GetErrorMax([Session(1)], 30, 10));
+    }
+
+    [TestMethod]
+    [DataRow(1d, 5d)]
+    [DataRow(500d, 100d)]
+    [DataRow(double.NaN, 25d)]
+    public void GetErrorMax_CeilingOutOfRange_IsClampedOrDefaulted(double ceiling, double expected)
+    {
+        Assert.AreEqual(expected, CorrelationScatterChart.GetErrorMax([Session(150)], 5, ceiling));
+    }
+
     [TestMethod]
     [DataRow(CorrelationAxis.AverageSpeed, "No sessions in the analysis window.")]
     [DataRow(CorrelationAxis.SignalToNoise, "No sessions with noise in the analysis window.")]

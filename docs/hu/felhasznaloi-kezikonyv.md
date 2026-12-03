@@ -221,7 +221,7 @@ Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, �
 - **Received text font** és méret: a vételmező betűtípusa. Fix szélességű betűtípussal egymás alá kerülnek a csoportok; az alapértelmezett Cascadia Mono megkülönbözteti a `0`-t és az `O`-t.
 - **Reveal sent text after practice:** ha semmit sem gépeltél, a kör végén a vételmezőbe bekerül az elküldött szöveg.
 - **Reveal sent text in lowercase:** a felfedett szöveg kisbetűvel (a prosignok változatlanok maradnak).
-- **Error rate axis ceiling (%):** a Trends grafikon hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körödig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
+- **Error rate axis ceiling (%):** a Trends és a Correlation grafikonok hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körödig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
 
 ## 9. Elemzés: trendek, korreláció, tévesztések
 
@@ -255,6 +255,7 @@ Hogyan olvasd:
 - **Pontok:** a kék pontok a korukkal halványulnak (az ablak legrégebbi köre a leghalványabb); a **mai** körök **sárgák**. Ha egy pont fölé viszed az egeret, látod az időpontját, az értékét és a hibaarányát.
 - **Linear fit** (borostyánszínű egyenes): a hibaarány legkisebb négyzetes egyenese a mennyiség függvényében; a satírozott **±1 σ** sávba esik a körök nagyjából kétharmada.
 - **Error threshold** (piros vonal): a jelenleg beállított hibaküszöb.
+- **Hibaarány-tengely** (függőleges): 5 %-os lépésekben nyúlik a legrosszabb körig és a küszöbig, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %), ahogy a Trends grafikonon; a határ fölötti kör a grafikon tetején ül (fölé víve az egeret a valódi hibaarányát látod).
 - **Összefoglaló** a grafikon alatt: a körök száma, a Pearson-féle korrelációs együttható, **r** (−1…1, szóban is minősítve), az **R²** (az egyenes a szórás mekkora részét magyarázza), és az egyenes egyenlete: például az `error = 17.94 % − 0.702 %/dB` azt jelenti, hogy minden dB-nyi jobb jel/zaj viszony körülbelül 0,7 százalékponttal kevesebb hibát jelent.
 
 Az egyeneshez legalább két kör kell, eltérő értékekkel és eltérő hibaaránnyal; ha ez nincs meg, az összefoglaló megmondja, miért nincs egyenes.
@@ -362,7 +363,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 | Ablak | View model | Elemzés | Grafikon |
 |---|-----|------|-----|
 | Trends | `TrendsDialogViewModel` | a napi sebességtartomány a view modelben; a hibaarány-tengely skálája a `TrendsTimelineChart.GetPercentScale`-ben (felső határa `UiPreferences.ErrorRateCeilingPercent`); a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
-| Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként | `Views/Controls/CorrelationScatterChart.cs` |
+| Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként; a hibaarány-tengely skálája a `CorrelationScatterChart.GetErrorMax`-ban (felső határa `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (felezési idős súlyozás, a *Practice confusions* készlet) | cellarács a `Views/ConfusionsDialog.axaml`-ben |
 
 A grafikonok saját Avalonia vezérlők, amelyek `DrawingContext`-tel rajzolnak; az elemző szolgáltatások a mentett rekordok tiszta függvényei, ezért felület nélkül, unit tesztekkel ellenőrizhetők.

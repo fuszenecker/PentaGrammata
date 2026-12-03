@@ -102,7 +102,7 @@ The installers are built only by the `Create Installer` workflow (`.github/workf
 | `UiPreferences` | `ReceivedTextFontFamily` | `Cascadia Mono` | Font family for the received-text box |
 | `UiPreferences` | `ReceivedTextFontSize` | `20.0` | Font size for the received-text box (pt) |
 | `UiPreferences` | `RevealSentTextAfterPractice` | `true` | Show the sent text automatically when the session ends |
-| `UiPreferences` | `ErrorRateCeilingPercent` | `25.0` | The highest the Trends chart's error rate axis stretches to (%, 5 to 100) |
+| `UiPreferences` | `ErrorRateCeilingPercent` | `25.0` | The highest the error rate axis of the Trends and Correlation charts stretches to (%, 5 to 100) |
 | `CharacterSets` | _(named sets)_ | see below | Named sets selectable in the UI |
 
 Default character sets:

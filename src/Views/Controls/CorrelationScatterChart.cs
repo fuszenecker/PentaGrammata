@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 
+using PentaGrammata.Configuration;
 using PentaGrammata.Models;
 
 namespace PentaGrammata.Views.Controls;
@@ -26,6 +27,9 @@ public sealed class CorrelationScatterChart : Control
 
     public static readonly StyledProperty<double> ErrorThresholdPercentProperty =
         AvaloniaProperty.Register<CorrelationScatterChart, double>(nameof(ErrorThresholdPercent));
+
+    public static readonly StyledProperty<double> ErrorRateCeilingPercentProperty =
+        AvaloniaProperty.Register<CorrelationScatterChart, double>(nameof(ErrorRateCeilingPercent), UiPreferences.DefaultErrorRateCeilingPercent);
 
     private const double LeftAxisWidth = 52;
     private const double RightPadding = 18;
@@ -85,6 +89,16 @@ public sealed class CorrelationScatterChart : Control
         set => SetValue(ErrorThresholdPercentProperty, value);
     }
 
+    /// <summary>
+    /// The highest full scale of the error rate axis (<see cref="UiPreferences.ErrorRateCeilingPercent"/>),
+    /// the same ceiling as the trends chart's: a session or threshold above it rides along the top edge.
+    /// </summary>
+    public double ErrorRateCeilingPercent
+    {
+        get => GetValue(ErrorRateCeilingPercentProperty);
+        set => SetValue(ErrorRateCeilingPercentProperty, value);
+    }
+
     public CorrelationScatterChart()
     {
         ClipToBounds = true;
@@ -116,7 +130,7 @@ public sealed class CorrelationScatterChart : Control
 
         var threshold = ErrorThresholdPercent;
         var speedScale = GetValueScale(points);
-        var errorMax = GetErrorMax(points, threshold);
+        var errorMax = GetErrorMax(points, threshold, ErrorRateCeilingPercent);
 
         DrawGrid(context, chartRect, speedScale, errorMax, correlation!.Axis);
         DrawThresholdLine(context, chartRect, threshold, errorMax);
@@ -149,7 +163,9 @@ public sealed class CorrelationScatterChart : Control
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == CorrelationProperty || change.Property == ErrorThresholdPercentProperty)
+        if (change.Property == CorrelationProperty
+            || change.Property == ErrorThresholdPercentProperty
+            || change.Property == ErrorRateCeilingPercentProperty)
         {
             InvalidateVisual();
         }
@@ -185,17 +201,31 @@ public sealed class CorrelationScatterChart : Control
     /// so the baseline has to be zero) and rounded up to the next multiple of five, with five
     /// percent as the floor so a clean window is not drawn on a hairline scale. The threshold
     /// is part of the domain, so a window where every session stayed well under it still shows
-    /// the line instead of hiding it above the top edge.
+    /// the line instead of hiding it above the top edge. Never above the error rate axis ceiling
+    /// of the UI settings (clamped to its 5 to 100 % range, the default when not finite), exactly
+    /// like the trends chart: a session above it is drawn on the top edge.
     /// </summary>
-    private static double GetErrorMax(IReadOnlyList<ErrorCorrelationPoint> points, double thresholdPercent)
+    internal static double GetErrorMax(IReadOnlyList<ErrorCorrelationPoint> points, double thresholdPercent, double ceilingPercent)
     {
-        var max = points.Max(p => p.ErrorRatePercent);
+        var ceiling = double.IsFinite(ceilingPercent)
+            ? Math.Clamp(ceilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent)
+            : UiPreferences.DefaultErrorRateCeilingPercent;
+
+        var max = 0.0;
+        foreach (var point in points)
+        {
+            if (double.IsFinite(point.ErrorRatePercent))
+            {
+                max = Math.Max(max, point.ErrorRatePercent);
+            }
+        }
+
         if (double.IsFinite(thresholdPercent))
         {
             max = Math.Max(max, thresholdPercent);
         }
 
-        return Math.Max(5, Math.Ceiling(max / 5.0) * 5.0);
+        return Math.Min(Math.Max(5, Math.Ceiling(max / 5.0) * 5.0), ceiling);
     }
 
     private static void DrawGrid(DrawingContext context, Rect chartRect, (double Min, double Max) speedScale, double errorMax, CorrelationAxis axis)
@@ -269,7 +299,7 @@ public sealed class CorrelationScatterChart : Control
             // are all drawn as the newest.
             var age = span > 0 ? (point.RecordedAt.UtcTicks - oldest) / span : 1.0;
 
-            var center = Project(chartRect, point.Value, point.ErrorRatePercent, speedScale, errorMax);
+            var center = ProjectSession(chartRect, point, speedScale, errorMax);
             context.DrawEllipse(
                 isToday ? MarkerBrush(TodayMarkerColor, 1) : MarkerBrush(MarkerColor, age),
                 ring,
@@ -312,7 +342,9 @@ public sealed class CorrelationScatterChart : Control
             return;
         }
 
-        var y = chartRect.Bottom - thresholdPercent / Math.Max(0.001, errorMax) * chartRect.Height;
+        // A threshold above the ceiling rides along the top edge, like the sessions above it;
+        // the label still names its real value.
+        var y = chartRect.Bottom - Math.Min(thresholdPercent, errorMax) / Math.Max(0.001, errorMax) * chartRect.Height;
 
         context.DrawLine(
             new Pen(new SolidColorBrush(ThresholdColor), 1.5),
@@ -403,7 +435,7 @@ public sealed class CorrelationScatterChart : Control
 
         foreach (var point in points)
         {
-            var center = Project(chartRect, point.Value, point.ErrorRatePercent, speedScale, errorMax);
+            var center = ProjectSession(chartRect, point, speedScale, errorMax);
             var distance = Math.Sqrt(
                 (center.X - _hoverPoint.X) * (center.X - _hoverPoint.X) +
                 (center.Y - _hoverPoint.Y) * (center.Y - _hoverPoint.Y));
@@ -454,9 +486,22 @@ public sealed class CorrelationScatterChart : Control
     }
 
     /// <summary>
+    /// The pixel of a session's dot. A session worse than the error rate axis ceiling is drawn
+    /// on the top edge rather than above the plot, as the trends chart does; its tooltip still
+    /// tells the real error rate.
+    /// </summary>
+    private static Point ProjectSession(
+        Rect chartRect,
+        ErrorCorrelationPoint point,
+        (double Min, double Max) speedScale,
+        double errorMax) =>
+        Project(chartRect, point.Value, Math.Min(point.ErrorRatePercent, errorMax), speedScale, errorMax);
+
+    /// <summary>
     /// Maps a (speed, error rate) pair to a pixel in the plot. Deliberately not clamped to the
-    /// plot: both scales are derived to cover every session, so only the fit and its band can
-    /// fall outside, and those are drawn under a clip that cuts them at the edge.
+    /// plot: the horizontal scale covers every session and <see cref="ProjectSession"/> keeps the
+    /// dots under the ceiling, so only the fit and its band can fall outside, and those are drawn
+    /// under a clip that cuts them at the edge.
     /// </summary>
     private static Point Project(
         Rect chartRect,

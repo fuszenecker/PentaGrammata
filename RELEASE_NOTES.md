@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.5.2
+
+- **Correlation charts respect the error rate axis ceiling:** the error rate axis of the three Correlation tabs now stops at the **Error rate axis ceiling** of the UI settings, like the Trends chart, instead of stretching to the worst session; a session above the ceiling is drawn on the top edge, and hovering it still shows its real error rate.
+
 ## 2.5.1
 
 - **Save result in the main window:** the result is now saved with the **Save result** button next to **Check result** in the main window, without having to open the result window: it scores the copy as it stands and saves it. The result window only shows the result and closes with **Close** (or Esc). A session is still saved once.

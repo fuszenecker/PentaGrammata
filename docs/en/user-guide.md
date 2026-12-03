@@ -219,7 +219,7 @@ All three live **in memory only**: the settings are not overwritten, and every s
 - **Received text font** and size: the font of the box you type into. A monospace font keeps the groups aligned; the default, Cascadia Mono, tells `0` and `O` apart.
 - **Reveal sent text after practice:** if you typed nothing, the box is filled with the sent text at the end of the session.
 - **Reveal sent text in lowercase:** the revealed text in lowercase (prosigns stay as they are).
-- **Error rate axis ceiling (%):** the highest the error rate axis of the Trends chart may stretch to, 5 to 100 %, default 25 %. The axis grows in steps of 5 % to fit your worst session and the highest threshold, but stops here; a session above it rides along the top of the chart.
+- **Error rate axis ceiling (%):** the highest the error rate axis of the Trends and the Correlation charts may stretch to, 5 to 100 %, default 25 %. The axis grows in steps of 5 % to fit your worst session and the highest threshold, but stops here; a session above it rides along the top of the chart.
 
 ## 9. Analysis: trends, correlation, confusions
 
@@ -253,6 +253,7 @@ How to read it:
 - **Dots:** blue dots fade with age (the oldest in the window is the faintest); **today's** sessions are **yellow**. Hovering a dot shows its time, value and error rate.
 - **Linear fit** (amber line): the least-squares line of error rate on the quantity; the shaded **±1 σ** band holds roughly two thirds of the sessions.
 - **Error threshold** (red line): the threshold currently set.
+- **Error rate axis** (vertical): stretches in steps of 5 % to fit the worst session and the threshold, up to the **Error rate axis ceiling** of the UI settings (default 25 %), like the Trends chart; a session above it sits on the top edge (hovering it still shows its real error rate).
 - **Summary** under the chart: the number of sessions, the Pearson correlation **r** (−1…1, with a word for its strength), **R²** (how much of the variation the line explains), and the fitted line: e.g. `error = 17.94 % − 0.702 %/dB` means every dB of extra SNR costs about 0.7 percentage points less error.
 
 The fit needs at least two sessions with different values and different error rates; otherwise the summary says why there is no line.
@@ -360,7 +361,7 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 | Window | View model | Analysis | Chart |
 |---|-----|------|-----|
 | Trends | `TrendsDialogViewModel` | the daily speed range in the view model; the error rate axis scale in `TrendsTimelineChart.GetPercentScale` (ceiling `UiPreferences.ErrorRateCeilingPercent`); CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
-| Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis` | `Views/Controls/CorrelationScatterChart.cs` |
+| Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis`; the error rate axis scale in `CorrelationScatterChart.GetErrorMax` (ceiling `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (half-life weighting, the *Practice confusions* set) | a grid of cells in `Views/ConfusionsDialog.axaml` |
 
 The charts are custom Avalonia controls that draw with a `DrawingContext`; the analysis services are pure functions of the saved records, which is why they are unit tested without any UI.

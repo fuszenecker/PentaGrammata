@@ -57,6 +57,7 @@
                     <controls:CorrelationScatterChart Grid.Row="0"
                                                       Correlation="{Binding Speed.Correlation}"
                                                       ErrorThresholdPercent="{Binding ErrorThresholdPercent}"
+                                                      ErrorRateCeilingPercent="{Binding ErrorRateCeilingPercent}"
                                                       HorizontalAlignment="Stretch"
                                                       VerticalAlignment="Stretch"/>
                     <TextBlock Grid.Row="1" Text="{Binding Speed.SummaryText}" TextWrapping="Wrap"/>
@@ -67,6 +68,7 @@
                     <controls:CorrelationScatterChart Grid.Row="0"
                                                       Correlation="{Binding SignalToNoise.Correlation}"
                                                       ErrorThresholdPercent="{Binding ErrorThresholdPercent}"
+                                                      ErrorRateCeilingPercent="{Binding ErrorRateCeilingPercent}"
                                                       HorizontalAlignment="Stretch"
                                                       VerticalAlignment="Stretch"/>
                     <TextBlock Grid.Row="1" Text="{Binding SignalToNoise.SummaryText}" TextWrapping="Wrap"/>
@@ -77,6 +79,7 @@
                     <controls:CorrelationScatterChart Grid.Row="0"
                                                       Correlation="{Binding QsbDepth.Correlation}"
                                                       ErrorThresholdPercent="{Binding ErrorThresholdPercent}"
+                                                      ErrorRateCeilingPercent="{Binding ErrorRateCeilingPercent}"
                                                       HorizontalAlignment="Stretch"
                                                       VerticalAlignment="Stretch"/>
                     <TextBlock Grid.Row="1" Text="{Binding QsbDepth.SummaryText}" TextWrapping="Wrap"/>
