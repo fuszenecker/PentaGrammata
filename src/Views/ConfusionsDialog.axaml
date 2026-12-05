@@ -66,7 +66,8 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ConfusionMatrixCellViewModel">
-                                            <Border Width="34" Height="24" BorderBrush="#0B1020" BorderThickness="0">
+                                            <Border Width="34" Height="24" BorderBrush="#0B1020" BorderThickness="0"
+                                                    ToolTip.Tip="{Binding ToolTipText}">
                                                 <Border.Background>
                                                     <MultiBinding Converter="{StaticResource CellBackground}">
                                                         <Binding Path="NormalizedScore"/>

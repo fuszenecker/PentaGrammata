@@ -262,7 +262,7 @@ The fit needs at least two sessions with different values and different error ra
 
 ![Confusions](../images/confusions.png)
 
-Which characters do you mix up? Rows are the characters **sent**, columns what you **typed** instead; the number in a cell is how often, weighted by age. The **retention half-life (days)** sets how fast old mistakes fade: a confusion this many days old counts half.
+Which characters do you mix up? Rows are the characters **sent**, columns what you **typed** instead; the number in a cell is how often, weighted by age. Hover a cell to see the pair: *B → D* means B was sent and D typed. The **retention half-life (days)** sets how fast old mistakes fade: a confusion this many days old counts half.
 
 **Practice confusions** builds a character set from your most confused characters (named *Practice confusions*), selects it and switches the topic to random groups, so the next session drills exactly those.
 
@@ -362,7 +362,7 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 |---|-----|------|-----|
 | Trends | `TrendsDialogViewModel` | the daily speed range in the view model; the error rate axis scale in `TrendsTimelineChart.GetPercentScale` (ceiling `UiPreferences.ErrorRateCeilingPercent`); CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
 | Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis`; the error rate axis scale in `CorrelationScatterChart.GetErrorMax` (ceiling `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
-| Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (half-life weighting, the *Practice confusions* set) | a grid of cells in `Views/ConfusionsDialog.axaml` |
+| Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (half-life weighting, the *Practice confusions* set) | a grid of cells in `Views/ConfusionsDialog.axaml`, each with its pair as a tooltip (`ConfusionMatrixCellViewModel.ToolTipText`) |
 
 The charts are custom Avalonia controls that draw with a `DrawingContext`; the analysis services are pure functions of the saved records, which is why they are unit tested without any UI.
 

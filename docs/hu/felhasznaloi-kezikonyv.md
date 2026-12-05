@@ -264,7 +264,7 @@ Az egyeneshez legalább két kör kell, eltérő értékekkel és eltérő hibaa
 
 ![Tévesztések](../images/confusions.png)
 
-Mely karaktereket kevered össze? A sorok a **küldött** karakterek, az oszlopok az, amit helyettük **gépeltél**; a cellában lévő szám azt mutatja, milyen gyakran, a koruk szerint súlyozva. A **Retention half-life (days)** (felezési idő) adja meg, milyen gyorsan halványulnak a régi hibák: egy ennyi napos tévesztés feleannyit számít.
+Mely karaktereket kevered össze? A sorok a **küldött** karakterek, az oszlopok az, amit helyettük **gépeltél**; a cellában lévő szám azt mutatja, milyen gyakran, a koruk szerint súlyozva. Ha az egeret egy cella fölé viszed, a tooltip kiírja a párt: *B → D* azt jelenti, hogy B-t küldött a program, és D-t írtál. A **Retention half-life (days)** (felezési idő) adja meg, milyen gyorsan halványulnak a régi hibák: egy ennyi napos tévesztés feleannyit számít.
 
 A **Practice confusions** a legtöbbször tévesztett karaktereidből készít egy *Practice confusions* nevű karakterkészletet, kiválasztja, és véletlen csoportokra váltja a témát, így a következő kör pontosan ezeket gyakoroltatja.
 
@@ -364,7 +364,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 |---|-----|------|-----|
 | Trends | `TrendsDialogViewModel` | a napi sebességtartomány a view modelben; a hibaarány-tengely skálája a `TrendsTimelineChart.GetPercentScale`-ben (felső határa `UiPreferences.ErrorRateCeilingPercent`); a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
 | Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként; a hibaarány-tengely skálája a `CorrelationScatterChart.GetErrorMax`-ban (felső határa `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
-| Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (felezési idős súlyozás, a *Practice confusions* készlet) | cellarács a `Views/ConfusionsDialog.axaml`-ben |
+| Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (felezési idős súlyozás, a *Practice confusions* készlet) | cellarács a `Views/ConfusionsDialog.axaml`-ben, minden cella tooltipje a párt nevezi meg (`ConfusionMatrixCellViewModel.ToolTipText`) |
 
 A grafikonok saját Avalonia vezérlők, amelyek `DrawingContext`-tel rajzolnak; az elemző szolgáltatások a mentett rekordok tiszta függvényei, ezért felület nélkül, unit tesztekkel ellenőrizhetők.
 

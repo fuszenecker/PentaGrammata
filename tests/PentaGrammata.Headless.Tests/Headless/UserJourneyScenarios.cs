@@ -443,6 +443,18 @@ public sealed partial class UserJourneyScenarios
         app.Menu("_Confusions");
         var confusions = await app.Dialog<ConfusionsDialog>();
         Assert.IsTrue(ScenarioDesktop.Button(confusions, "Practice confusions").IsEffectivelyEnabled);
+        // Each filled heatmap cell names the pair on hover; empty cells carry no tooltip.
+        var cellTips = ScenarioDesktop.Controls<Border>(confusions)
+            .Where(b => b.DataContext is ConfusionMatrixCellViewModel)
+            .Select(b => (Cell: (ConfusionMatrixCellViewModel)b.DataContext!, Tip: ToolTip.GetTip(b) as string))
+            .ToList();
+        Assert.IsNotEmpty(cellTips);
+        Assert.IsTrue(cellTips.Any(c => c.Tip is not null));
+        foreach (var (cell, tip) in cellTips)
+        {
+            if (cell.DisplayText.Length == 0) Assert.IsNull(tip);
+            else StringAssert.Matches(tip, new System.Text.RegularExpressions.Regex("^\\S+ → \\S+$"));
+        }
         ScenarioDesktop.Controls<NumericUpDown>(confusions).Single().Value = 15;
         ScenarioDesktop.Click(confusions, "Practice confusions");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenConfusionsCommand.IsRunning, "select confusion practice set");

@@ -172,13 +172,17 @@ public sealed class ConfusionsDialogViewModel : ViewModelBase
             {
                 var score = matrix.Cells[row, column];
                 var normalized = matrix.MaxScore > 0 ? score / matrix.MaxScore : 0;
+                var isVisible = score > 0.01;
                 rowVm.Cells.Add(new ConfusionMatrixCellViewModel
                 {
                     Score = score,
                     NormalizedScore = normalized,
                     IsEvenRow = isEvenRow,
                     IsEvenColumn = column % 2 == 0,
-                    DisplayText = score <= 0.01 ? string.Empty : score.ToString("0.0", CultureInfo.InvariantCulture)
+                    DisplayText = isVisible ? score.ToString("0.0", CultureInfo.InvariantCulture) : string.Empty,
+                    ToolTipText = isVisible
+                        ? $"{matrix.Symbols[row]} \u2192 {matrix.Symbols[column]}"
+                        : null
                 });
             }
 
@@ -307,4 +311,7 @@ public sealed class ConfusionMatrixCellViewModel
     public bool IsEvenColumn { get; init; }
 
     public string DisplayText { get; init; } = string.Empty;
+
+    /// <summary>Which character was mixed up with which, shown on hover; null for an empty cell (no tooltip).</summary>
+    public string? ToolTipText { get; init; }
 }
