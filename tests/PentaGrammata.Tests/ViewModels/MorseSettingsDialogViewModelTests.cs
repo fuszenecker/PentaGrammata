@@ -279,6 +279,57 @@ public sealed class MorseSettingsDialogViewModelTests
     }
 
     [TestMethod]
+    public void AutoAdjustSnr_IsDisabledWithoutNoise_AndKeepsItsValue()
+    {
+        var config = CreateConfig(20, 15, "Default");
+        config.Audio.Noise.Type = NoiseType.None;
+        config.Practice.AutoAdjustSnr = true;
+
+        var sut = new MorseSettingsDialogViewModel(config, Substitute.For<IPracticeSettingsValidator>(), Analyzer(), new CharacterSetTextCodec());
+        var changed = new List<string?>();
+        sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Assert.IsFalse(sut.CanAutoAdjustSnr);
+        Assert.IsFalse(sut.IsAutoAdjustSnrStepEnabled);
+        Assert.IsTrue(sut.AutoAdjustSnr);
+
+        sut.SelectedNoiseType = NoiseType.Pink;
+
+        Assert.IsTrue(sut.CanAutoAdjustSnr);
+        Assert.IsTrue(sut.IsAutoAdjustSnrStepEnabled);
+        CollectionAssert.Contains(changed, nameof(MorseSettingsDialogViewModel.CanAutoAdjustSnr));
+        CollectionAssert.Contains(changed, nameof(MorseSettingsDialogViewModel.IsAutoAdjustSnrStepEnabled));
+
+        sut.AutoAdjustSnr = false;
+
+        Assert.IsTrue(sut.CanAutoAdjustSnr);
+        Assert.IsFalse(sut.IsAutoAdjustSnrStepEnabled);
+    }
+
+    [TestMethod]
+    public void AutoAdjustQsb_IsDisabledWithoutQsb_AndKeepsItsValue()
+    {
+        var config = CreateConfig(20, 15, "Default");
+        config.Audio.Noise.QsbEnabled = false;
+        config.Practice.AutoAdjustQsb = true;
+
+        var sut = new MorseSettingsDialogViewModel(config, Substitute.For<IPracticeSettingsValidator>(), Analyzer(), new CharacterSetTextCodec());
+        var changed = new List<string?>();
+        sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Assert.IsFalse(sut.CanAutoAdjustQsb);
+        Assert.IsFalse(sut.IsAutoAdjustQsbStepEnabled);
+        Assert.IsTrue(sut.AutoAdjustQsb);
+
+        sut.QsbEnabled = true;
+
+        Assert.IsTrue(sut.CanAutoAdjustQsb);
+        Assert.IsTrue(sut.IsAutoAdjustQsbStepEnabled);
+        CollectionAssert.Contains(changed, nameof(MorseSettingsDialogViewModel.CanAutoAdjustQsb));
+        CollectionAssert.Contains(changed, nameof(MorseSettingsDialogViewModel.IsAutoAdjustQsbStepEnabled));
+    }
+
+    [TestMethod]
     public void TryBuildSettings_CarriesAutoAdjustSettingsThrough()
     {
         var validator = Substitute.For<IPracticeSettingsValidator>();

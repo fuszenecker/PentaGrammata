@@ -71,23 +71,23 @@
                                 </Grid>
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                                     <CheckBox Grid.Column="0" VerticalAlignment="Bottom" Content="Auto-adjust SNR"
-                                              IsChecked="{Binding AutoAdjustSnr}"
-                                              ToolTip.Tip="After each saved session, by the same decision as the WPM: a pass lowers the signal-to-noise ratio by the step (more noise), a failure raises it. Only while noise is on. Kept in memory only, like the WPM: restarts from the SNR on the Noise tab."/>
+                                              IsChecked="{Binding AutoAdjustSnr}" IsEnabled="{Binding CanAutoAdjustSnr}"
+                                              ToolTip.Tip="After each saved session, by the same decision as the WPM: a pass lowers the signal-to-noise ratio by the step (more noise), a failure raises it. Only while noise is on: without a noise type on the Noise tab this box is disabled. Kept in memory only, like the WPM: restarts from the SNR on the Noise tab."/>
                                     <StackPanel Grid.Column="1" Spacing="8">
                                         <TextBlock Text="SNR step (dB)"/>
                                         <NumericUpDown Minimum="0.5" Maximum="{Binding MaxAutoAdjustStepDb}" Increment="0.5" FormatString="0.##"
-                                                       Value="{Binding AutoAdjustSnrStepDb}" IsEnabled="{Binding AutoAdjustSnr}"
+                                                       Value="{Binding AutoAdjustSnrStepDb}" IsEnabled="{Binding IsAutoAdjustSnrStepEnabled}"
                                                        ToolTip.Tip="How many dB the signal-to-noise ratio drops after a passed session and rises after a failed one."/>
                                     </StackPanel>
                                 </Grid>
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                                     <CheckBox Grid.Column="0" VerticalAlignment="Bottom" Content="Auto-adjust QSB depth"
-                                              IsChecked="{Binding AutoAdjustQsb}"
-                                              ToolTip.Tip="After each saved session, by the same decision as the WPM: a pass deepens the QSB fade by the step, a failure makes it shallower. Only while QSB is on. Kept in memory only, like the WPM: restarts from the fade depth on the Noise tab."/>
+                                              IsChecked="{Binding AutoAdjustQsb}" IsEnabled="{Binding CanAutoAdjustQsb}"
+                                              ToolTip.Tip="After each saved session, by the same decision as the WPM: a pass deepens the QSB fade by the step, a failure makes it shallower. Only while QSB is on: without QSB on the Noise tab this box is disabled. Kept in memory only, like the WPM: restarts from the fade depth on the Noise tab."/>
                                     <StackPanel Grid.Column="1" Spacing="8">
                                         <TextBlock Text="QSB step (dB)"/>
                                         <NumericUpDown Minimum="0.5" Maximum="{Binding MaxAutoAdjustStepDb}" Increment="0.5" FormatString="0.##"
-                                                       Value="{Binding AutoAdjustQsbStepDb}" IsEnabled="{Binding AutoAdjustQsb}"
+                                                       Value="{Binding AutoAdjustQsbStepDb}" IsEnabled="{Binding IsAutoAdjustQsbStepEnabled}"
                                                        ToolTip.Tip="How many dB the QSB fade deepens after a passed session and becomes shallower after a failed one."/>
                                     </StackPanel>
                                 </Grid>

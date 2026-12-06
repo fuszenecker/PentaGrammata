@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.5.4
+
+- **Auto-adjust SNR / QSB depth only when they can work:** in the settings, **Auto-adjust SNR** and its step are greyed out while no noise type is selected, and **Auto-adjust QSB depth** and its step while QSB is off. The tick is kept and takes effect again when noise or QSB is switched back on.
+
 ## 2.5.3
 
 - **Confusion matrix tooltips:** hovering a cell of the Confusions heatmap names the pair: *B → D* means B was sent and D typed.

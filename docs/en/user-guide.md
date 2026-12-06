@@ -208,7 +208,7 @@ That one decision moves every quantity you switched on:
 | Auto-adjust SNR | signal-to-noise ratio − step (more noise) | + step | **SNR step (dB)**, 3 dB by default |
 | Auto-adjust QSB depth | fade depth + step (deeper fades) | − step | **QSB step (dB)**, 3 dB by default |
 
-The SNR moves only while noise is on, the QSB depth only while QSB is on. The levels stay within the ranges of the Noise tab (SNR −20…80 dB, depth 1…40 dB).
+The SNR moves only while noise is on, the QSB depth only while QSB is on: without a noise type (**None**) the **Auto-adjust SNR** box is greyed out, and without QSB the **Auto-adjust QSB depth** box, together with their steps. A greyed-out box keeps its tick and takes effect again once noise or QSB is switched back on. The levels stay within the ranges of the Noise tab (SNR −20…80 dB, depth 1…40 dB).
 
 All three live **in memory only**: the settings are not overwritten, and every start of the application (and every Save in the settings) restarts them from the values you configured. The status bar always shows what the next session will use, and the saved statistics record what was actually played.
 

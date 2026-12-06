@@ -101,6 +101,8 @@ public partial class MorseSettingsDialogViewModel : ViewModelBase
     private int beepRampMs;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAutoAdjustSnr))]
+    [NotifyPropertyChangedFor(nameof(IsAutoAdjustSnrStepEnabled))]
     private NoiseType selectedNoiseType;
 
     public NoiseType[] NoiseTypeOptions { get; } = [NoiseType.None, NoiseType.Gaussian, NoiseType.Uniform, NoiseType.Pink];
@@ -132,6 +134,8 @@ public partial class MorseSettingsDialogViewModel : ViewModelBase
     private double apfPeakGainDb;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAutoAdjustQsb))]
+    [NotifyPropertyChangedFor(nameof(IsAutoAdjustQsbStepEnabled))]
     private bool qsbEnabled;
 
     [ObservableProperty]
@@ -157,6 +161,7 @@ public partial class MorseSettingsDialogViewModel : ViewModelBase
 
     /// <summary>Whether the signal-to-noise ratio follows the same auto-adjust decision as the WPM.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAutoAdjustSnrStepEnabled))]
     private bool autoAdjustSnr;
 
     /// <summary>The SNR auto-adjust step, in dB.</summary>
@@ -165,7 +170,26 @@ public partial class MorseSettingsDialogViewModel : ViewModelBase
 
     /// <summary>Whether the QSB fade depth follows the same auto-adjust decision as the WPM.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAutoAdjustQsbStepEnabled))]
     private bool autoAdjustQsb;
+
+    /// <summary>
+    /// Whether the SNR auto-adjust can be switched: only while a noise type is selected, since the
+    /// SNR does not move without noise. The checkbox keeps its value while it is disabled.
+    /// </summary>
+    public bool CanAutoAdjustSnr => SelectedNoiseType != NoiseType.None;
+
+    /// <summary>Whether the SNR step can be edited: noise is on and the SNR auto-adjust is checked.</summary>
+    public bool IsAutoAdjustSnrStepEnabled => CanAutoAdjustSnr && AutoAdjustSnr;
+
+    /// <summary>
+    /// Whether the QSB depth auto-adjust can be switched: only while QSB is on, since the depth does
+    /// not move without it. The checkbox keeps its value while it is disabled.
+    /// </summary>
+    public bool CanAutoAdjustQsb => QsbEnabled;
+
+    /// <summary>Whether the QSB step can be edited: QSB is on and the QSB depth auto-adjust is checked.</summary>
+    public bool IsAutoAdjustQsbStepEnabled => CanAutoAdjustQsb && AutoAdjustQsb;
 
     /// <summary>The QSB depth auto-adjust step, in dB.</summary>
     [ObservableProperty]

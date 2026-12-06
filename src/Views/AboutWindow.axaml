@@ -84,7 +84,7 @@
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Optional auto-adjusting WPM, signal-to-noise ratio and QSB depth, driven by your last saved session or the average of your last N, with a step in dB for SNR and QSB"/>
+                        <TextBlock Grid.Column="1" Text="Optional auto-adjusting WPM, signal-to-noise ratio and QSB depth, driven by your last saved session or the average of your last N, with a step in dB for SNR and QSB (each available only while noise or QSB is on)"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>

@@ -210,7 +210,7 @@ Ez az egy döntés mozgat minden bekapcsolt mennyiséget:
 | Auto-adjust SNR | jel/zaj viszony − lépés (több zaj) | + lépés | **SNR step (dB)**, alapból 3 dB |
 | Auto-adjust QSB depth | fadingmélység + lépés (mélyebb elhalkulás) | − lépés | **QSB step (dB)**, alapból 3 dB |
 
-Az SNR csak bekapcsolt zajnál változik, a QSB-mélység csak bekapcsolt QSB-nél. A szintek a Noise fül tartományain belül maradnak (SNR −20…80 dB, mélység 1…40 dB).
+Az SNR csak bekapcsolt zajnál változik, a QSB-mélység csak bekapcsolt QSB-nél: zajtípus nélkül (**None**) az **Auto-adjust SNR**, QSB nélkül az **Auto-adjust QSB depth** jelölőnégyzet a lépésével együtt szürke. A szürke négyzet megtartja a pipát, és újra érvényes, amint a zajt vagy a QSB-t visszakapcsolod. A szintek a Noise fül tartományain belül maradnak (SNR −20…80 dB, mélység 1…40 dB).
 
 Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, és a program minden indításakor (meg a beállítások minden mentésekor) a beállított értékekről indulnak újra. Az állapotsor mindig azt mutatja, amivel a következő kör megy, a mentett statisztika pedig azt rögzíti, ami ténylegesen elhangzott.
 
