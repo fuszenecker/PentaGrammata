@@ -9,6 +9,12 @@ public sealed class PracticeTrendPoint
     public int AverageWpm { get; init; }
     public double ErrorRatePercent { get; init; }
     public double ErrorThresholdPercent { get; init; }
+
+    /// <summary>
+    /// Noise level relative to the CW signal, in decibels (the chart shows its negation, the
+    /// SNR), or <see cref="double.NaN"/> when the session ran without noise: the noise band
+    /// breaks across those sessions instead of showing a level that was never applied.
+    /// </summary>
     public double NoiseLevelDb { get; init; }
 
     /// <summary>Whether QSB (signal fading) was active for the session.</summary>

@@ -49,9 +49,9 @@ internal sealed class ScenarioDesktop : IAsyncDisposable
         {
             AppMajorVersion = ConfigurationFormat.CurrentMajorVersion,
             Practice = new Practice { Topic = PracticeTopic.CustomText, CustomText = "TEST", DefaultDurationMins = 1, DefaultCharacterSet = "Scenario", CharacterWpm = 20, AverageWpm = 15, ErrorThreshold = 5 },
+            UiPreferences = new UiPreferences { Practice = new PracticePreferences { RevealSentTextAfterPractice = false } },
             CharacterSets = new CharacterSets { ["Scenario"] = "A" },
             Audio = new Audio { SampleRate = 8000, Frequency = 650, VolumeDb = -12, BeepRampMs = 4 },
-            UiPreferences = new UiPreferences { RevealSentTextAfterPractice = false },
         };
         configure?.Invoke(config);
         var paths = new ProfilePaths(DirectoryPath);

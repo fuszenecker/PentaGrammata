@@ -233,9 +233,11 @@ Every saved session on a time axis:
 
 - top chart, left axis (WPM): **character speed**, **average speed**, and the shaded **daily speed range**: for each day, from the slowest to the fastest average speed among that day's **passed** sessions (missing on days without a pass);
 - top chart, right axis (%): **error rate** and **error threshold** (each session's own threshold); the axis stretches to fit them, up to the **Error rate axis ceiling** of the UI settings (default 25 %);
-- bottom strip: **SNR** and **QSB depth**.
+- bottom strip: **SNR** and **QSB depth**. Both show only where they were on: the SNR area breaks across sessions practised without noise, the QSB line across sessions without fading (hovering such a session says *SNR: off* or *QSB: off*).
 
 Each series can be switched off with its checkbox. The mouse wheel pans, Ctrl + wheel zooms, dragging pans. **Export CSV** saves every session to a CSV file for your own spreadsheets.
+
+The window **remembers what you looked at**: when you close it, it keeps which series were on and how many days the chart showed after your last zoom or pan. The next time it opens with the same series and the same number of days, counted back from your newest session, so old sessions stay out of the way until you zoom out to them. Until you zoom in, it shows every session.
 
 ### Correlation
 
@@ -348,7 +350,7 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 
 | What | Where |
 |------|--------------|
-| Settings classes | `Configuration/` (`AppConfiguration`, `Practice`, `Audio`, `NoiseSettings`, `Topics`, `Analytics`, `UiPreferences`); every property has a `[PromptuariumComment]` with its unit |
+| Settings classes | `Configuration/` (`AppConfiguration`, `Practice`, `Audio`, `NoiseSettings`, `Topics`, `UiPreferences` with its `PracticePreferences`, `TrendsPreferences` and `Analytics`); every property has a `[PromptuariumComment]` with its unit |
 | Loading and saving `settings.prmt` | `Stores/ConfigurationStore.cs`; the bundled defaults are `src/settings.prmt`, your file is layered onto them |
 | The live settings | `Services/ConfigurationService.cs` (`IConfigurationService.Current`) |
 | Validation | `Services/PracticeSettingsValidator.cs` |
@@ -360,8 +362,8 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 
 | Window | View model | Analysis | Chart |
 |---|-----|------|-----|
-| Trends | `TrendsDialogViewModel` | the daily speed range in the view model; the error rate axis scale in `TrendsTimelineChart.GetPercentScale` (ceiling `UiPreferences.ErrorRateCeilingPercent`); CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
-| Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis`; the error rate axis scale in `CorrelationScatterChart.GetErrorMax` (ceiling `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
+| Trends | `TrendsDialogViewModel` | the daily speed range and the missing SNR of sessions without noise in the view model; the error rate axis scale in `TrendsTimelineChart.GetPercentScale` (ceiling `UiPreferences.Trends.ErrorRateCeilingPercent`); the remembered series and days in `UiPreferences.Trends`, saved by `Presentation/TrendsDialogService.cs` on close, the days applied by `TrendsTimelineChart.GetViewForDays`; CSV in `Services/PracticeStatisticsCsvExporter.cs` | `Views/Controls/TrendsTimelineChart.cs` |
+| Correlation | `CorrelationDialogViewModel` + one `CorrelationTabViewModel` per tab | `Services/CorrelationAnalysisService.cs` (window, least squares, Pearson r, residual σ) per `CorrelationAxis`; the error rate axis scale in `CorrelationScatterChart.GetErrorMax` (ceiling `UiPreferences.Trends.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (half-life weighting, the *Practice confusions* set) | a grid of cells in `Views/ConfusionsDialog.axaml`, each with its pair as a tooltip (`ConfusionMatrixCellViewModel.ToolTipText`) |
 
 The charts are custom Avalonia controls that draw with a `DrawingContext`; the analysis services are pure functions of the saved records, which is why they are unit tested without any UI.

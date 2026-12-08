@@ -175,7 +175,7 @@ public sealed partial class UserJourneyScenarios
     {
         await app.Practice("MY COPY");
         Assert.AreEqual("MY COPY", app.Main.FindControl<TextBox>("ReceivedTextBox")!.Text);
-    }, c => { c.UiPreferences.RevealSentTextAfterPractice = true; c.UiPreferences.RevealSentTextInLowercase = true; });
+    }, c => { c.UiPreferences.Practice.RevealSentTextAfterPractice = true; c.UiPreferences.Practice.RevealSentTextInLowercase = true; });
 
     [TestMethod]
     [DataRow(0d, "TEST")]
@@ -250,7 +250,7 @@ public sealed partial class UserJourneyScenarios
         confusions.Close();
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenConfusionsCommand.IsRunning, "close confusions from title bar");
         await app.Configuration.FlushAsync();
-        Assert.AreEqual(40d, app.Configuration.Current.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(40d, app.Configuration.Current.UiPreferences.Analytics.ConfusionsHalfLifeDays);
     });
 
     [TestMethod]

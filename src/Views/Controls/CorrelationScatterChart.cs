@@ -29,7 +29,7 @@ public sealed class CorrelationScatterChart : Control
         AvaloniaProperty.Register<CorrelationScatterChart, double>(nameof(ErrorThresholdPercent));
 
     public static readonly StyledProperty<double> ErrorRateCeilingPercentProperty =
-        AvaloniaProperty.Register<CorrelationScatterChart, double>(nameof(ErrorRateCeilingPercent), UiPreferences.DefaultErrorRateCeilingPercent);
+        AvaloniaProperty.Register<CorrelationScatterChart, double>(nameof(ErrorRateCeilingPercent), TrendsPreferences.DefaultErrorRateCeilingPercent);
 
     private const double LeftAxisWidth = 52;
     private const double RightPadding = 18;
@@ -90,7 +90,7 @@ public sealed class CorrelationScatterChart : Control
     }
 
     /// <summary>
-    /// The highest full scale of the error rate axis (<see cref="UiPreferences.ErrorRateCeilingPercent"/>),
+    /// The highest full scale of the error rate axis (<see cref="TrendsPreferences.ErrorRateCeilingPercent"/>),
     /// the same ceiling as the trends chart's: a session or threshold above it rides along the top edge.
     /// </summary>
     public double ErrorRateCeilingPercent
@@ -208,8 +208,8 @@ public sealed class CorrelationScatterChart : Control
     internal static double GetErrorMax(IReadOnlyList<ErrorCorrelationPoint> points, double thresholdPercent, double ceilingPercent)
     {
         var ceiling = double.IsFinite(ceilingPercent)
-            ? Math.Clamp(ceilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent)
-            : UiPreferences.DefaultErrorRateCeilingPercent;
+            ? Math.Clamp(ceilingPercent, TrendsPreferences.MinErrorRateCeilingPercent, TrendsPreferences.MaxErrorRateCeilingPercent)
+            : TrendsPreferences.DefaultErrorRateCeilingPercent;
 
         var max = 0.0;
         foreach (var point in points)

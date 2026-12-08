@@ -433,7 +433,7 @@ public sealed partial class UserJourneyScenarios
         ArrangeTopicLists(c);
         c.Topics.Names = ["Little John"];
         c.Topics.Abbreviations = ["QSL  VIA BURO"];
-        c.UiPreferences.RevealSentTextAfterPractice = true;
+        c.UiPreferences.Practice.RevealSentTextAfterPractice = true;
     });
 
     [TestMethod]

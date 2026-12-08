@@ -195,25 +195,38 @@ public sealed class ConfigurationService : IConfigurationService
         return SaveAsync();
     }
 
-    public void SetConfusionsHalfLife(double days)
+    public void SetTrendsPreferences(TrendsPreferences preferences)
     {
-        if (Current.Analytics.ConfusionsHalfLifeDays == days)
+        var copy = preferences.Clone();
+        copy.VisibleDays = double.IsFinite(copy.VisibleDays) ? Math.Max(0, Math.Round(copy.VisibleDays)) : 0;
+        if (Current.UiPreferences.Trends.ValueEquals(copy))
         {
             return;
         }
 
-        Current.Analytics.ConfusionsHalfLifeDays = days;
+        Current.UiPreferences.Trends = copy;
+        RequestSave();
+    }
+
+    public void SetConfusionsHalfLife(double days)
+    {
+        if (Current.UiPreferences.Analytics.ConfusionsHalfLifeDays == days)
+        {
+            return;
+        }
+
+        Current.UiPreferences.Analytics.ConfusionsHalfLifeDays = days;
         RequestSave();
     }
 
     public void SetCorrelationWindowDays(double days)
     {
-        if (Current.Analytics.CorrelationWindowDays == days)
+        if (Current.UiPreferences.Analytics.CorrelationWindowDays == days)
         {
             return;
         }
 
-        Current.Analytics.CorrelationWindowDays = days;
+        Current.UiPreferences.Analytics.CorrelationWindowDays = days;
         RequestSave();
     }
 
@@ -250,7 +263,6 @@ public sealed class ConfigurationService : IConfigurationService
         config.Audio = copy.Audio;
         config.Practice = copy.Practice;
         config.Topics = copy.Topics;
-        config.Analytics = copy.Analytics;
         config.CharacterSets = copy.CharacterSets;
         config.UiPreferences = copy.UiPreferences;
         Normalize();

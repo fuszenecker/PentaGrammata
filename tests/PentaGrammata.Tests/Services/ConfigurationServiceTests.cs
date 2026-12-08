@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using AppConfig = PentaGrammata.Configuration.AppConfiguration;
+using PentaGrammata.Models;
 using PentaGrammata.Configuration;
 using PentaGrammata.Exceptions;
 using PentaGrammata.Interfaces;
@@ -288,16 +289,16 @@ public sealed class ConfigurationServiceTests
 
         var newPrefs = new UiPreferences
         {
-            ReceivedTextFontFamily = "Comic Sans",
-            ReceivedTextFontSize = 42,
-            RevealSentTextInLowercase = true,
+            Practice = new PracticePreferences { ReceivedTextFontFamily = "Comic Sans", ReceivedTextFontSize = 42, RevealSentTextInLowercase = true },
+            Trends = new TrendsPreferences { ErrorRateCeilingPercent = 50 },
         };
 
         await sut.ApplyUiPreferencesAsync(newPrefs);
 
-        Assert.AreEqual("Comic Sans", sut.Current.UiPreferences.ReceivedTextFontFamily);
-        Assert.AreEqual(42, sut.Current.UiPreferences.ReceivedTextFontSize);
-        Assert.IsTrue(sut.Current.UiPreferences.RevealSentTextInLowercase);
+        Assert.AreEqual("Comic Sans", sut.Current.UiPreferences.Practice.ReceivedTextFontFamily);
+        Assert.AreEqual(42, sut.Current.UiPreferences.Practice.ReceivedTextFontSize);
+        Assert.IsTrue(sut.Current.UiPreferences.Practice.RevealSentTextInLowercase);
+        Assert.AreEqual(50, sut.Current.UiPreferences.Trends.ErrorRateCeilingPercent);
         await store.Received(1).SaveAsync(Arg.Any<AppConfig>());
         // The persisted graph must be an independent copy, not the caller's instance.
         Assert.AreNotSame(newPrefs, sut.Current.UiPreferences);
@@ -314,8 +315,40 @@ public sealed class ConfigurationServiceTests
         sut.SetConfusionsHalfLife(14);
         await sut.FlushAsync();
 
-        Assert.AreEqual(14, sut.Current.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(14, sut.Current.UiPreferences.Analytics.ConfusionsHalfLifeDays);
         await store.Received(1).SaveAsync(Arg.Any<AppConfig>());
+    }
+
+    [TestMethod]
+    public async Task SetTrendsPreferences_WhenChanged_PersistsACopy()
+    {
+        var store = Substitute.For<IConfigurationStore>();
+        store.Load().Returns(CreateConfig());
+        store.SaveAsync(Arg.Any<AppConfig>()).Returns(Task.CompletedTask);
+        var sut = new ConfigurationService(store, Substitute.For<ILogger<ConfigurationService>>());
+        var prefs = new TrendsPreferences { VisibleDays = 7.4, ShowSnr = false };
+
+        sut.SetTrendsPreferences(prefs);
+        await sut.FlushAsync();
+
+        Assert.AreEqual(7, sut.Current.UiPreferences.Trends.VisibleDays);
+        Assert.IsFalse(sut.Current.UiPreferences.Trends.ShowSnr);
+        Assert.IsTrue(sut.Current.UiPreferences.Trends.ShowQsbDepth);
+        Assert.AreNotSame(prefs, sut.Current.UiPreferences.Trends);
+        await store.Received(1).SaveAsync(Arg.Any<AppConfig>());
+    }
+
+    [TestMethod]
+    public async Task SetTrendsPreferences_Unchanged_DoesNotSave()
+    {
+        var store = Substitute.For<IConfigurationStore>();
+        store.Load().Returns(CreateConfig());
+        var sut = new ConfigurationService(store, Substitute.For<ILogger<ConfigurationService>>());
+
+        sut.SetTrendsPreferences(new TrendsPreferences());
+        await sut.FlushAsync();
+
+        await store.DidNotReceive().SaveAsync(Arg.Any<AppConfig>());
     }
 
     [TestMethod]
@@ -329,9 +362,12 @@ public sealed class ConfigurationServiceTests
         var reloaded = new AppConfig
         {
             Practice = new Practice { CharacterWpm = 40, AverageWpm = 25, DefaultCharacterSet = "Letters" },
-            Analytics = new Analytics { ConfusionsHalfLifeDays = 21 },
+            UiPreferences = new UiPreferences
+            {
+                Analytics = new Analytics { ConfusionsHalfLifeDays = 21 },
+                Practice = new PracticePreferences { ReceivedTextFontSize = 33 },
+            },
             CharacterSets = new CharacterSets { ["Letters"] = "ABCDEF" },
-            UiPreferences = new UiPreferences { ReceivedTextFontSize = 33 },
         };
         store.Load().Returns(reloaded);
 
@@ -342,8 +378,8 @@ public sealed class ConfigurationServiceTests
         Assert.AreEqual(40, sut.Current.Practice.CharacterWpm);
         Assert.AreEqual(25, sut.Current.Practice.AverageWpm);
         Assert.AreEqual("Letters", sut.Current.Practice.DefaultCharacterSet);
-        Assert.AreEqual(21, sut.Current.Analytics.ConfusionsHalfLifeDays);
-        Assert.AreEqual(33, sut.Current.UiPreferences.ReceivedTextFontSize);
+        Assert.AreEqual(21, sut.Current.UiPreferences.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(33, sut.Current.UiPreferences.Practice.ReceivedTextFontSize);
         Assert.AreEqual("ABCDEF", sut.Current.CharacterSets["Letters"]);
         store.Received(2).Load();
     }

@@ -121,7 +121,7 @@ public sealed class ChartRenderingScenarios
         var worstHeight = MeanHeightOfColorIn(frame, chart, dialog, 28, 52, 87);
         Assert.IsTrue(worstHeight is > 0 and < 0.2, $"The session above the ceiling must ride the top edge (at {worstHeight:0.00} of the chart).");
         ScenarioDesktop.Click(dialog, "Close");
-    }, c => c.UiPreferences.ErrorRateCeilingPercent = 10);
+    }, c => c.UiPreferences.Trends.ErrorRateCeilingPercent = 10);
 
     [TestMethod]
     public Task CorrelationDotsUseOpaqueAgeColorsAndTodayIsFullYellow() => ScenarioRunner.Run(async app =>
@@ -157,7 +157,7 @@ public sealed class ChartRenderingScenarios
         Assert.IsEmpty(charts.Where(chart => chart.ErrorRateCeilingPercent != 40).ToArray(),
             "Every correlation tab must take the error rate axis ceiling of the UI settings.");
         ScenarioDesktop.Click(dialog, "Close");
-    }, c => c.UiPreferences.ErrorRateCeilingPercent = 40);
+    }, c => c.UiPreferences.Trends.ErrorRateCeilingPercent = 40);
 
     [TestMethod]
     public Task OverlappingCorrelationDotsDoNotAccumulateBrightness() => ScenarioRunner.Run(async app =>

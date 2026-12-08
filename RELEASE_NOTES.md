@@ -2,6 +2,12 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.6.0
+
+- **Trends: no SNR without noise:** sessions practised without noise no longer show an SNR on the Trends chart; the green SNR band breaks across them (like the QSB line across sessions without fading), and hovering one says *SNR: off*.
+- **Trends remember what you looked at:** the Trends window opens with the series you left switched on, and zoomed to the same number of days you last zoomed to, counted back from your newest session. Zoom out fully to see every session again.
+- **Settings file reorganised:** the user interface settings are grouped under `UiPreferences` (`Practice`: received text font and revealing the sent text; `Trends`: the chart's series, zoom and error rate axis ceiling; `Analytics`: the confusion half-life and the correlation window). These values are not carried over from an older settings file: they start from their defaults once.
+
 ## 2.5.4
 
 - **Auto-adjust SNR / QSB depth only when they can work:** in the settings, **Auto-adjust SNR** and its step are greyed out while no noise type is selected, and **Auto-adjust QSB depth** and its step while QSB is off. The tick is kept and takes effect again when noise or QSB is switched back on.

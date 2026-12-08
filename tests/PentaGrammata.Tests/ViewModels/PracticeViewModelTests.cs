@@ -433,8 +433,11 @@ public sealed class PracticeViewModelTests
         {
             UiPreferences = new UiPreferences
             {
-                RevealSentTextAfterPractice = revealSentText,
-                RevealSentTextInLowercase = revealInLowercase,
+                Practice = new PracticePreferences
+                {
+                    RevealSentTextAfterPractice = revealSentText,
+                    RevealSentTextInLowercase = revealInLowercase,
+                },
             },
         });
         return configService;

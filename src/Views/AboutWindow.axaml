@@ -88,7 +88,7 @@
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Performance trends over saved sessions, exportable to CSV; the error rate axis stretches to fit, up to a ceiling you set (default 25 %)"/>
+                        <TextBlock Grid.Column="1" Text="Performance trends over saved sessions, exportable to CSV; the error rate axis stretches to fit, up to a ceiling you set (default 25 %); SNR only for sessions with noise; the window remembers its series and how many days you zoomed to"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>

@@ -21,7 +21,7 @@ Detailed user guides with pictures, each ending with a tour of the source code: 
 - Ionospheric QSB (signal fading) with adjustable fade depth and period
 - Timed practice sessions with a live countdown
 - Accuracy scoring with per-group diff output and a configurable error-rate threshold; **Save result**, next to **Check result** in the main window, saves the session to your statistics without having to look at the result (once per session)
-- Performance trends over saved sessions, exportable to CSV: character and average speed, error rate and threshold, SNR and QSB depth, plus a shaded daily speed range band spanning the lowest to the highest average WPM among that day's sessions that stayed under their error threshold
+- Performance trends over saved sessions, exportable to CSV: character and average speed, error rate and threshold, SNR (only for sessions with noise) and QSB depth, plus a shaded daily speed range band spanning the lowest to the highest average WPM among that day's sessions that stayed under their error threshold
 - Error rate correlation over a rolling window (default 10 days; 0 shows today only), on three tabs: against average speed, against signal-to-noise ratio (sessions with noise) and against QSB fade depth (sessions with QSB). Each session is a dot at its value and error rate, dimmed with age so the oldest sessions in the window are the faintest and today's are picked out in yellow, with the least-squares line, the current error threshold as a horizontal red line, the Pearson coefficient and the slope in percent per WPM or per dB
 - Optional auto-adjusting WPM: after each scored session the practice speed slows down when recent errors are high and speeds up when they are low (driven by the average error rate of the last N sessions); the dynamic WPM is kept in memory only and restarts from the configured WPM on each app start
 - Optional auto-adjusting signal-to-noise ratio and QSB depth, by the same decision: a passed session lowers the SNR / deepens the fade by its step (dB), a failed one does the opposite; only while noise / QSB is on; in memory only like the WPM, restarting from the configured values
@@ -99,10 +99,15 @@ The installers are built only by the `Create Installer` workflow (`.github/workf
 | `Topics` | `Names` | ~180 names | First names popular in Europe and ham nicknames |
 | `Topics` | `Abbreviations` | ~100 entries | Ham abbreviations and Q-codes |
 | `Topics` | `Repetitions` | 2–2, 1–1 | How many times each item is sent in a row (`Minimum`–`Maximum`, 1 to 9) per topic: `CallsignsEmea`, `CallsignsGlobal`, `Cities` and `Names` 2–2, `Abbreviations` and `CustomText` (each word) 1–1 |
-| `UiPreferences` | `ReceivedTextFontFamily` | `Cascadia Mono` | Font family for the received-text box |
-| `UiPreferences` | `ReceivedTextFontSize` | `20.0` | Font size for the received-text box (pt) |
-| `UiPreferences` | `RevealSentTextAfterPractice` | `true` | Show the sent text automatically when the session ends |
-| `UiPreferences` | `ErrorRateCeilingPercent` | `25.0` | The highest the error rate axis of the Trends and Correlation charts stretches to (%, 5 to 100) |
+| `UiPreferences.Practice` | `ReceivedTextFontFamily` | `Cascadia Mono` | Font family for the received-text box |
+| `UiPreferences.Practice` | `ReceivedTextFontSize` | `20.0` | Font size for the received-text box (pt) |
+| `UiPreferences.Practice` | `RevealSentTextAfterPractice` | `true` | Show the sent text automatically when the session ends |
+| `UiPreferences.Practice` | `RevealSentTextInLowercase` | `true` | Show the revealed sent text in lowercase |
+| `UiPreferences.Trends` | `ErrorRateCeilingPercent` | `25.0` | The highest the error rate axis of the Trends and Correlation charts stretches to (%, 5 to 100) |
+| `UiPreferences.Trends` | `VisibleDays` | `0` | How many days the Trends chart showed when last zoomed, counted back from the newest session; `0` shows every session (saved when the window closes) |
+| `UiPreferences.Trends` | `ShowCharacterSpeed`, `ShowAverageSpeed`, `ShowDailySpeedRange`, `ShowErrorRate`, `ShowErrorThreshold`, `ShowSnr`, `ShowQsbDepth` | `true` | Which series of the Trends chart are switched on (saved when the window closes) |
+| `UiPreferences.Analytics` | `ConfusionsHalfLifeDays` | `1.0` | Half-life of the confusion weighting (days) |
+| `UiPreferences.Analytics` | `CorrelationWindowDays` | `10.0` | The rolling window of the Correlation charts (days; 0 = today only) |
 | `CharacterSets` | _(named sets)_ | see below | Named sets selectable in the UI |
 
 Default character sets:

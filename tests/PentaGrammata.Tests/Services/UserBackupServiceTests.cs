@@ -10,6 +10,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using AppConfig = PentaGrammata.Configuration.AppConfiguration;
+using PentaGrammata.Tests.Configuration;
 using PentaGrammata.Configuration;
 using PentaGrammata.Exceptions;
 using PentaGrammata.Interfaces;
@@ -596,7 +597,7 @@ public sealed class UserBackupServiceTests
         var settings = PromptuariumSerializer.Serialize(new AppConfiguration(), ConfigurationFormat.Options);
 
         var error = Assert.ThrowsExactly<UserBackupException>(() =>
-            context.Backup.InspectArchive(new MemoryStream(CreateArchive(("settings.prmt", settings[..(settings.Length / 2)])))));
+            context.Backup.InspectArchive(new MemoryStream(CreateArchive(("settings.prmt", ConfigurationFormatTests.CutInsideAString(settings))))));
 
         StringAssert.StartsWith(error.Message, "The backup contains an invalid settings file: ");
         Assert.IsInstanceOfType<InvalidDataException>(error.InnerException);

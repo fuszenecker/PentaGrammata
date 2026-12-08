@@ -5,6 +5,7 @@ using System.Linq;
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
 
@@ -40,7 +41,7 @@ public sealed class TrendsTimelineChart : Control
         AvaloniaProperty.Register<TrendsTimelineChart, bool>(nameof(ShowQsbSeries), true);
 
     public static readonly StyledProperty<double> ErrorRateCeilingPercentProperty =
-        AvaloniaProperty.Register<TrendsTimelineChart, double>(nameof(ErrorRateCeilingPercent), UiPreferences.DefaultErrorRateCeilingPercent);
+        AvaloniaProperty.Register<TrendsTimelineChart, double>(nameof(ErrorRateCeilingPercent), TrendsPreferences.DefaultErrorRateCeilingPercent);
 
     private const double LeftAxisWidth = 52;
     private const double RightAxisWidth = 58;
@@ -51,6 +52,15 @@ public sealed class TrendsTimelineChart : Control
     private const double BottomPadding = 8;
     // The band carries two series (the SNR area and the QSB line) plus two stacked axis
     // titles, so it gets double the height a single-series strip would need.
+    /// <summary>
+    /// How many calendar days the chart shows, counted back from the newest session's day; 0
+    /// (or less) shows every session. Applied when it or <see cref="Items"/> is set from
+    /// outside; written back by the chart after every zoom and pan, so binding it two-way
+    /// lets the dialog remember the zoom.
+    /// </summary>
+    public static readonly StyledProperty<double> VisibleDaysProperty =
+        AvaloniaProperty.Register<TrendsTimelineChart, double>(nameof(VisibleDays), 0, defaultBindingMode: BindingMode.TwoWay);
+
     private const double NoiseBandHeight = 68;
     private const double TimeAxisHeight = 26;
 
@@ -69,6 +79,7 @@ public sealed class TrendsTimelineChart : Control
     private double _viewStart;
     private double _viewSpan = 1;
     private bool _isPanning;
+    private bool _isReportingVisibleDays;
     private Point _panStartPoint;
     private double _panStartViewStart;
     private bool _isHovering;
@@ -137,11 +148,17 @@ public sealed class TrendsTimelineChart : Control
         set => SetValue(ShowQsbSeriesProperty, value);
     }
 
-    /// <summary>The highest full scale of the percent axis (<see cref="UiPreferences.ErrorRateCeilingPercent"/>).</summary>
+    /// <summary>The highest full scale of the percent axis (<see cref="TrendsPreferences.ErrorRateCeilingPercent"/>).</summary>
     public double ErrorRateCeilingPercent
     {
         get => GetValue(ErrorRateCeilingPercentProperty);
         set => SetValue(ErrorRateCeilingPercentProperty, value);
+    }
+
+    public double VisibleDays
+    {
+        get => GetValue(VisibleDaysProperty);
+        set => SetValue(VisibleDaysProperty, value);
     }
 
     public TrendsTimelineChart()
@@ -243,6 +260,7 @@ public sealed class TrendsTimelineChart : Control
             _viewStart = Math.Clamp(_viewStart + panStep, 0, 1 - _viewSpan);
         }
 
+        ReportVisibleDays();
         InvalidateVisual();
     }
 
@@ -267,6 +285,7 @@ public sealed class TrendsTimelineChart : Control
         {
             _isPanning = false;
             e.Pointer.Capture(null);
+            ReportVisibleDays();
         }
     }
 
@@ -306,10 +325,11 @@ public sealed class TrendsTimelineChart : Control
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == ItemsProperty)
+        if (change.Property == ItemsProperty
+            || (change.Property == VisibleDaysProperty && !_isReportingVisibleDays))
         {
-            _viewStart = 0;
-            _viewSpan = 1;
+            var ordered = (Items ?? []).OrderBy(x => x.RecordedAt).ToArray();
+            (_viewStart, _viewSpan) = GetViewForDays(ordered, VisibleDays);
             InvalidateVisual();
             return;
         }
@@ -499,34 +519,79 @@ public sealed class TrendsTimelineChart : Control
         // Scaled over the whole data set, not the visible slice, so the band keeps one
         // fixed scale while zooming and panning: the labelled extremes stay put and a
         // session's height stays comparable with every other session's.
-        var (min, max) = GetSnrRange();
-        var range = Math.Max(0.001, max - min);
-
-        var fillGeometry = new StreamGeometry();
-        using (var gc = fillGeometry.Open())
+        var snrRange = GetSnrRange();
+        if (snrRange is not var (min, max))
         {
-            var firstX = noiseRect.Left;
-            gc.BeginFigure(new Point(firstX, noiseRect.Bottom), true);
+            // Every session ran without noise: nothing to draw, and no scale to label.
+            DrawNoiseBandLabels(context, noiseRect, snrMin: null, snrMax: null);
+            return;
+        }
 
-            for (var i = 0; i < visible.Count; i++)
+        var range = Math.Max(0.001, max - min);
+        var fillBrush = new SolidColorBrush(Color.FromArgb(100, NoiseColor.R, NoiseColor.G, NoiseColor.B));
+        var pen = new Pen(new SolidColorBrush(NoiseColor), 1.4);
+        var runPoints = new List<Point>();
+
+        // A session without noise (NaN level) breaks the area, like the QSB line breaks
+        // across sessions without fading: the band shows noise only where noise was mixed in.
+        for (var i = 0; i < visible.Count; i++)
+        {
+            var level = visible[i].NoiseLevelDb;
+            if (!double.IsFinite(level))
             {
-                var snr = -visible[i].NoiseLevelDb;
-                var x = noiseRect.Left + (double)i / Math.Max(1, visible.Count - 1) * noiseRect.Width;
-                var normalized = (snr - min) / range;
-                var y = noiseRect.Bottom - normalized * (noiseRect.Height - 6);
-                gc.LineTo(new Point(x, y));
+                DrawNoiseRun(context, noiseRect, fillBrush, pen, runPoints);
+                runPoints.Clear();
+                continue;
             }
 
-            gc.LineTo(new Point(noiseRect.Right, noiseRect.Bottom));
+            var x = noiseRect.Left + (double)i / Math.Max(1, visible.Count - 1) * noiseRect.Width;
+            var normalized = (-level - min) / range;
+            var y = noiseRect.Bottom - normalized * (noiseRect.Height - 6);
+            runPoints.Add(new Point(x, y));
+        }
+
+        DrawNoiseRun(context, noiseRect, fillBrush, pen, runPoints);
+
+        DrawNoiseBandLabels(context, noiseRect, snrMin: min, snrMax: max);
+    }
+
+    /// <summary>
+    /// Fills one run of consecutive sessions with noise down to the bottom of the band. A run
+    /// of one session gets a narrow column so it stays visible.
+    /// </summary>
+    private static void DrawNoiseRun(DrawingContext context, Rect noiseRect, IBrush fill, Pen pen, List<Point> runPoints)
+    {
+        if (runPoints.Count == 0)
+        {
+            return;
+        }
+
+        var geometry = new StreamGeometry();
+        using (var gc = geometry.Open())
+        {
+            if (runPoints.Count == 1)
+            {
+                var point = runPoints[0];
+                gc.BeginFigure(new Point(point.X - 2, noiseRect.Bottom), true);
+                gc.LineTo(new Point(point.X - 2, point.Y));
+                gc.LineTo(new Point(point.X + 2, point.Y));
+                gc.LineTo(new Point(point.X + 2, noiseRect.Bottom));
+            }
+            else
+            {
+                gc.BeginFigure(new Point(runPoints[0].X, noiseRect.Bottom), true);
+                foreach (var point in runPoints)
+                {
+                    gc.LineTo(point);
+                }
+
+                gc.LineTo(new Point(runPoints[^1].X, noiseRect.Bottom));
+            }
+
             gc.EndFigure(true);
         }
 
-        context.DrawGeometry(
-            new SolidColorBrush(Color.FromArgb(100, NoiseColor.R, NoiseColor.G, NoiseColor.B)),
-            new Pen(new SolidColorBrush(NoiseColor), 1.4),
-            fillGeometry);
-
-        DrawNoiseBandLabels(context, noiseRect, snrMin: min, snrMax: max);
+        context.DrawGeometry(fill, pen, geometry);
     }
 
     /// <summary>
@@ -768,7 +833,9 @@ public sealed class TrendsTimelineChart : Control
 
         if (ShowNoiseSeries)
         {
-            lines.Add($"SNR: {-point.NoiseLevelDb:0.##} dB");
+            lines.Add(double.IsFinite(point.NoiseLevelDb)
+                ? $"SNR: {-point.NoiseLevelDb:0.##} dB"
+                : "SNR: off");
         }
 
         if (ShowQsbSeries)
@@ -803,21 +870,22 @@ public sealed class TrendsTimelineChart : Control
     }
 
     /// <summary>
-    /// SNR range across the whole data set. Like <see cref="GetSpeedMax"/> this reads
+    /// SNR range across the sessions of the whole data set that ran with noise, or
+    /// <c>null</c> when none did. Like <see cref="GetSpeedMax"/> this reads
     /// <see cref="Items"/> rather than the visible slice, so zooming and panning never
     /// rescale the noise band under the user.
     /// </summary>
-    private (double Min, double Max) GetSnrRange()
-    {
-        var points = Items;
-        if (points is null || points.Count == 0)
-        {
-            return (0, 1);
-        }
+    private (double Min, double Max)? GetSnrRange() => GetSnrRange(Items);
 
+    internal static (double Min, double Max)? GetSnrRange(IReadOnlyList<PracticeTrendPoint>? points)
+    {
         // Stored noise_level_db is relative to the CW signal; the UI shows the
         // signal-to-noise ratio, which is its negation (SNR = -NoiseLevelDb).
-        return (points.Min(x => -x.NoiseLevelDb), points.Max(x => -x.NoiseLevelDb));
+        var snrs = (points ?? [])
+            .Where(x => double.IsFinite(x.NoiseLevelDb))
+            .Select(x => -x.NoiseLevelDb)
+            .ToArray();
+        return snrs.Length == 0 ? null : (snrs.Min(), snrs.Max());
     }
 
     private double GetSpeedMax()
@@ -846,8 +914,8 @@ public sealed class TrendsTimelineChart : Control
     internal static double GetPercentScale(IReadOnlyList<PracticeTrendPoint>? points, double ceilingPercent)
     {
         var ceiling = double.IsFinite(ceilingPercent)
-            ? Math.Clamp(ceilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent)
-            : UiPreferences.DefaultErrorRateCeilingPercent;
+            ? Math.Clamp(ceilingPercent, TrendsPreferences.MinErrorRateCeilingPercent, TrendsPreferences.MaxErrorRateCeilingPercent)
+            : TrendsPreferences.DefaultErrorRateCeilingPercent;
 
         var highest = 0.0;
         foreach (var point in points ?? [])
@@ -866,6 +934,75 @@ public sealed class TrendsTimelineChart : Control
         return Math.Min(Math.Max(PercentScaleStep, Math.Ceiling(highest / PercentScaleStep) * PercentScaleStep), ceiling);
     }
 
+    /// <summary>
+    /// The view (start and span, fractions of the session index range) that shows the
+    /// sessions of the last <paramref name="days"/> calendar days, counted back from the
+    /// newest session's local day: the newest session always ends the view, so an opening
+    /// after a break still shows the latest work. At least two sessions stay visible, like
+    /// the zoom allows; 0 or less (or too few sessions) shows them all.
+    /// </summary>
+    internal static (double Start, double Span) GetViewForDays(IReadOnlyList<PracticeTrendPoint> ordered, double days)
+    {
+        if (!double.IsFinite(days) || days < 1 || ordered.Count <= 2)
+        {
+            return (0, 1);
+        }
+
+        var lastIndex = ordered.Count - 1;
+        var firstDay = ordered[lastIndex].RecordedAt.ToLocalTime().Date.AddDays(-(Math.Round(days) - 1));
+        var startIndex = 0;
+        while (startIndex < lastIndex && ordered[startIndex].RecordedAt.ToLocalTime().Date < firstDay)
+        {
+            startIndex++;
+        }
+
+        startIndex = Math.Min(startIndex, lastIndex - 1);
+        var start = (double)startIndex / lastIndex;
+        return (start, 1 - start);
+    }
+
+    /// <summary>
+    /// The calendar days a run of sessions covers, from the first one's local day to the last
+    /// one's, both included; 0 for no sessions.
+    /// </summary>
+    internal static double CountDays(IReadOnlyList<PracticeTrendPoint> visible)
+    {
+        if (visible.Count == 0)
+        {
+            return 0;
+        }
+
+        return (visible[^1].RecordedAt.ToLocalTime().Date - visible[0].RecordedAt.ToLocalTime().Date).Days + 1;
+    }
+
+    /// <summary>
+    /// Writes the days the user is now looking at back to <see cref="VisibleDays"/> without
+    /// moving the view, after a zoom or a pan. While the whole data set is visible (never
+    /// zoomed in) it keeps whatever it held, so merely opening and closing changes nothing.
+    /// </summary>
+    private void ReportVisibleDays()
+    {
+        var points = Items;
+        if (points is null || points.Count <= 2)
+        {
+            return;
+        }
+
+        var ordered = points.OrderBy(x => x.RecordedAt).ToArray();
+        var visible = GetVisibleSlice(ordered);
+        var days = visible.Count == ordered.Length && VisibleDays <= 0 ? 0 : CountDays(visible);
+
+        _isReportingVisibleDays = true;
+        try
+        {
+            VisibleDays = days;
+        }
+        finally
+        {
+            _isReportingVisibleDays = false;
+        }
+    }
+
     private IReadOnlyList<PracticeTrendPoint> GetVisibleSlice(IReadOnlyList<PracticeTrendPoint> ordered)
     {
         if (ordered.Count <= 2)
@@ -878,8 +1015,10 @@ public sealed class TrendsTimelineChart : Control
         // always yields at least two points, even when the window lands in a time gap
         // between sparse sessions (which previously blanked the chart).
         var lastIndex = ordered.Count - 1;
-        var startIndex = (int)Math.Floor(_viewStart * lastIndex);
-        var endIndex = (int)Math.Ceiling((_viewStart + _viewSpan) * lastIndex);
+        // The epsilon keeps a view set exactly on an index (GetViewForDays) from rounding
+        // one session too far out.
+        var startIndex = (int)Math.Floor(_viewStart * lastIndex + 1e-9);
+        var endIndex = (int)Math.Ceiling((_viewStart + _viewSpan) * lastIndex - 1e-9);
 
         startIndex = Math.Clamp(startIndex, 0, lastIndex - 1);
         endIndex = Math.Clamp(endIndex, startIndex + 1, lastIndex);

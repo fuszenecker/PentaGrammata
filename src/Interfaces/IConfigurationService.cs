@@ -81,6 +81,12 @@ public interface IConfigurationService
     Task ApplyUiPreferencesAsync(UiPreferences preferences);
 
     /// <summary>
+    /// Sets what the trends chart shows when it opens (its zoom and series) and persists if
+    /// it changed.
+    /// </summary>
+    void SetTrendsPreferences(TrendsPreferences preferences);
+
+    /// <summary>
     /// Sets the confusions retention half-life (days) and persists if it changed.
     /// </summary>
     void SetConfusionsHalfLife(double days);

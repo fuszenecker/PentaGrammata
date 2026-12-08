@@ -240,6 +240,6 @@ public sealed partial class UserJourneyScenarios
         using (var frame = correlation.CaptureRenderedFrame()) Assert.IsNotNull(frame);
         ScenarioDesktop.Click(correlation, "Close");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenCorrelationCommand.IsRunning, "save the zero-day window");
-        Assert.AreEqual(0d, app.Configuration.Current.Analytics.CorrelationWindowDays);
+        Assert.AreEqual(0d, app.Configuration.Current.UiPreferences.Analytics.CorrelationWindowDays);
     });
 }

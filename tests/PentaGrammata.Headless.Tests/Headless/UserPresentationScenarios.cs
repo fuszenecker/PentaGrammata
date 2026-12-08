@@ -138,7 +138,7 @@ public sealed partial class UserJourneyScenarios
         ui = await app.Dialog<UiSettingsDialog>();
         ScenarioDesktop.Click(ui, "Save");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenUiSettingsCommand.IsRunning, "retry saving display settings");
-        Assert.AreEqual(32d, PromptuariumSerializer.Deserialize<AppConfiguration>(File.ReadAllBytes(path), ConfigurationFormat.Options).UiPreferences.ReceivedTextFontSize);
+        Assert.AreEqual(32d, PromptuariumSerializer.Deserialize<AppConfiguration>(File.ReadAllBytes(path), ConfigurationFormat.Options).UiPreferences.Practice.ReceivedTextFontSize);
     });
 
     [TestMethod]

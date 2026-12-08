@@ -142,11 +142,11 @@ public partial class PracticeViewModel : ViewModelBase
             await _practiceController.StartAsync();
             TimeCounterText = "Practice completed!";
             TimeCounterStatus = StatusLevel.Success;
-            if (_configurationService.Current.UiPreferences.RevealSentTextAfterPractice
+            if (_configurationService.Current.UiPreferences.Practice.RevealSentTextAfterPractice
                 && string.IsNullOrEmpty(ReceivedText))
             {
                 var revealedText = PracticeItems.ToPlain(_practiceController.LastGeneratedText);
-                ReceivedText = _configurationService.Current.UiPreferences.RevealSentTextInLowercase
+                ReceivedText = _configurationService.Current.UiPreferences.Practice.RevealSentTextInLowercase
                     ? revealedText.ToLowerInvariant()
                     : revealedText;
             }

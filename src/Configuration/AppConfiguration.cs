@@ -19,8 +19,6 @@ public sealed class AppConfiguration
     public Practice Practice { get; set; } = new();
     [PromptuariumComment("The word lists of the practice topics: callsign patterns, cities, names, abbreviations")]
     public Topics Topics { get; set; } = new();
-    [PromptuariumComment("The statistics dialogs")]
-    public Analytics Analytics { get; set; } = new();
     [PromptuariumComment("The named character sets: the name, and the characters sent from it (prosigns as <ar>, <as>, <bk>, <bt>, <kn>, <sk>)")]
     public CharacterSets CharacterSets { get; set; } = new();
     [PromptuariumComment("The appearance and behavior of the user interface")]
@@ -37,7 +35,6 @@ public sealed class AppConfiguration
         Audio = (Audio ?? new Audio()).Clone(),
         Practice = (Practice ?? new Practice()).Clone(),
         Topics = (Topics ?? new Topics()).Clone(),
-        Analytics = (Analytics ?? new Analytics()).Clone(),
         CharacterSets = (CharacterSets ?? new CharacterSets()).Clone(),
         UiPreferences = (UiPreferences ?? new UiPreferences()).Clone(),
     };

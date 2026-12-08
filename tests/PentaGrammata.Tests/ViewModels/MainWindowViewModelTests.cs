@@ -239,8 +239,8 @@ public sealed class MainWindowViewModelTests
         configService.Current.Returns(new AppConfig
         {
             Practice = new Practice { DefaultDurationMins = 9, DefaultCharacterSet = "Custom" },
+            UiPreferences = new UiPreferences { Practice = new PracticePreferences { ReceivedTextFontFamily = "Comic Sans", ReceivedTextFontSize = 42 } },
             CharacterSets = new CharacterSets { ["Custom"] = "XYZ" },
-            UiPreferences = new UiPreferences { ReceivedTextFontFamily = "Comic Sans", ReceivedTextFontSize = 42 },
         });
 
         var sut = CreateSut(practiceController, configService: configService, backupDialogService: backupDialogService);
@@ -432,8 +432,11 @@ public sealed class MainWindowViewModelTests
         {
             UiPreferences = new UiPreferences
             {
-                RevealSentTextAfterPractice = revealSentText,
-                RevealSentTextInLowercase = revealInLowercase,
+                Practice = new PracticePreferences
+                {
+                    RevealSentTextAfterPractice = revealSentText,
+                    RevealSentTextInLowercase = revealInLowercase,
+                },
             },
         });
         return configService;

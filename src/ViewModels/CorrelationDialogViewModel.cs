@@ -69,7 +69,7 @@ public sealed class CorrelationDialogViewModel : ViewModelBase
     public double ErrorThresholdPercent { get; }
 
     /// <summary>
-    /// The highest the error rate axis may stretch to (<c>UiPreferences.ErrorRateCeilingPercent</c>),
+    /// The highest the error rate axis may stretch to (<c>UiPreferences.Trends.ErrorRateCeilingPercent</c>),
     /// shared with the trends chart. Read once when the dialog opens, like the threshold.
     /// </summary>
     public double ErrorRateCeilingPercent { get; }
@@ -112,16 +112,16 @@ public sealed class CorrelationDialogViewModel : ViewModelBase
         _analysisService = analysisService;
         _uiDispatcher = uiDispatcher;
         var configuredWindow = Math.Clamp(
-            _configurationService.Current.Analytics.CorrelationWindowDays,
+            _configurationService.Current.UiPreferences.Analytics.CorrelationWindowDays,
             MinWindowDaysValue,
             MaxWindowDaysValue);
         _windowDays = configuredWindow;
         ErrorThresholdPercent = _configurationService.Current.Practice.ErrorThreshold;
-        ErrorRateCeilingPercent = _configurationService.Current.UiPreferences.ErrorRateCeilingPercent;
+        ErrorRateCeilingPercent = _configurationService.Current.UiPreferences.Trends.ErrorRateCeilingPercent;
 
         // Persist the clamped value if the configured window was out of range, so the on-disk
         // configuration stays consistent with what the user sees.
-        if (configuredWindow != _configurationService.Current.Analytics.CorrelationWindowDays)
+        if (configuredWindow != _configurationService.Current.UiPreferences.Analytics.CorrelationWindowDays)
         {
             _configurationService.SetCorrelationWindowDays(configuredWindow);
         }

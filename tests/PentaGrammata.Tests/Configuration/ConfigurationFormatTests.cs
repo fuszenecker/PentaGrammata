@@ -255,6 +255,25 @@ public sealed class ConfigurationFormatTests
     }
 
     [TestMethod]
+    public void BundledSettings_KeepTheUiPreferencesInTheirSubObjects()
+    {
+        var paths = Substitute.For<IAppPaths>();
+        paths.UserConfigPaths.Returns(new List<string>());
+        var ui = new ConfigurationStore(paths, Substitute.For<ILogger<ConfigurationStore>>()).Load().UiPreferences;
+
+        Assert.AreEqual("Cascadia Mono", ui.Practice.ReceivedTextFontFamily);
+        Assert.AreEqual(20d, ui.Practice.ReceivedTextFontSize);
+        Assert.IsTrue(ui.Practice.RevealSentTextAfterPractice);
+        Assert.IsTrue(ui.Practice.RevealSentTextInLowercase);
+        Assert.AreEqual(25d, ui.Trends.ErrorRateCeilingPercent);
+        Assert.AreEqual(0d, ui.Trends.VisibleDays);
+        Assert.IsTrue(ui.Trends.ShowCharacterSpeed && ui.Trends.ShowAverageSpeed && ui.Trends.ShowDailySpeedRange
+            && ui.Trends.ShowErrorRate && ui.Trends.ShowErrorThreshold && ui.Trends.ShowSnr && ui.Trends.ShowQsbDepth);
+        Assert.AreEqual(1d, ui.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(10d, ui.Analytics.CorrelationWindowDays);
+    }
+
+    [TestMethod]
     public void BundledSettings_CommentTheRepetitions()
     {
         var bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, ConfigurationPaths.SettingsFileName));
@@ -580,18 +599,21 @@ public sealed class ConfigurationFormatTests
         paths.UserConfigPaths.Returns(new List<string>());
         var configuration = new ConfigurationStore(paths, Substitute.For<ILogger<ConfigurationStore>>()).Load();
 
-        Assert.AreEqual(25d, configuration.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual(25d, configuration.UiPreferences.Trends.ErrorRateCeilingPercent);
     }
 
     [TestMethod]
     public void ErrorRateCeiling_RoundTripsThroughTheSettingsFile()
     {
-        var configuration = new AppConfiguration { UiPreferences = new UiPreferences { ErrorRateCeilingPercent = 60 } };
+        var configuration = new AppConfiguration { UiPreferences = new UiPreferences { Trends = new TrendsPreferences { ErrorRateCeilingPercent = 60, VisibleDays = 14, ShowQsbDepth = false } } };
 
         var read = PromptuariumSerializer.Deserialize<AppConfiguration>(
             PromptuariumSerializer.Serialize(configuration, ConfigurationFormat.Options), ConfigurationFormat.Options)!;
 
-        Assert.AreEqual(60d, read.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual(60d, read.UiPreferences.Trends.ErrorRateCeilingPercent);
+        Assert.AreEqual(14d, read.UiPreferences.Trends.VisibleDays);
+        Assert.IsFalse(read.UiPreferences.Trends.ShowQsbDepth);
+        Assert.IsTrue(read.UiPreferences.Trends.ShowSnr);
     }
 
     [TestMethod]
@@ -610,7 +632,20 @@ public sealed class ConfigurationFormatTests
     {
         var bytes = PromptuariumSerializer.Serialize(new AppConfiguration(), ConfigurationFormat.Options);
 
-        Assert.ThrowsExactly<InvalidDataException>(() => ConfigurationFormat.EnsureValid(bytes[..(bytes.Length / 2)]));
+        Assert.ThrowsExactly<InvalidDataException>(() => ConfigurationFormat.EnsureValid(CutInsideAString(bytes)));
         Assert.ThrowsExactly<InvalidDataException>(() => ConfigurationFormat.EnsureValid([1, 2, 3]));
+    }
+
+    /// <summary>
+    /// Cuts a settings file in the middle of the root comment's text. A cut on a node boundary
+    /// leaves a valid (shorter) tree, so an arbitrary offset such as the half is not reliably
+    /// damage; a cut inside a node's data always is.
+    /// </summary>
+    internal static byte[] CutInsideAString(byte[] bytes)
+    {
+        var text = System.Text.Encoding.UTF8.GetBytes("The settings of PentaGrammata");
+        var at = bytes.AsSpan().IndexOf(text);
+        Assert.IsGreaterThanOrEqualTo(0, at, "the root comment is in the file");
+        return bytes[..(at + text.Length / 2)];
     }
 }

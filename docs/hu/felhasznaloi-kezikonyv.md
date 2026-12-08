@@ -235,9 +235,11 @@ Minden mentett kör egy időtengelyen:
 
 - felső grafikon, bal tengely (WPM): **karaktersebesség**, **átlagsebesség**, és a sávként satírozott **napi sebességtartomány**: minden napra az aznapi **sikeres** körök leglassabb és leggyorsabb átlagsebessége között (azokon a napokon, ahol nem volt sikeres kör, nincs sáv);
 - felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével); a tengely hozzájuk nyúlik, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %);
-- alsó sáv: **SNR** és **QSB-mélység**.
+- alsó sáv: **SNR** és **QSB-mélység**. Mindkettő csak ott látszik, ahol be volt kapcsolva: az SNR-terület megszakad a zaj nélkül gyakorolt köröknél, a QSB-vonal a fading nélküli köröknél (ilyen kör fölé víve az egeret *SNR: off*, illetve *QSB: off* olvasható).
 
 Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, húzással is görgethetsz. Az **Export CSV** minden kört CSV-fájlba ment a saját táblázataidhoz.
+
+Az ablak **megjegyzi, mit néztél**: bezáráskor eltárolja, mely görbék voltak bekapcsolva, és hány napot mutatott a grafikon a legutóbbi nagyítás vagy görgetés után. Legközelebb ugyanezekkel a görbékkel és ugyanennyi nappal nyílik meg, a legutolsó körödtől visszafelé számolva, így a régi körök nem zavarnak, amíg ki nem nagyítasz hozzájuk. Amíg nem nagyítasz, minden kört mutat.
 
 ### Korreláció (Correlation)
 
@@ -350,7 +352,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 
 | Mi | Hol |
 |------|--------------|
-| Beállításosztályok | `Configuration/` (`AppConfiguration`, `Practice`, `Audio`, `NoiseSettings`, `Topics`, `Analytics`, `UiPreferences`); minden tulajdonságnak van `[PromptuariumComment]` megjegyzése a mértékegységével |
+| Beállításosztályok | `Configuration/` (`AppConfiguration`, `Practice`, `Audio`, `NoiseSettings`, `Topics`, `UiPreferences` a `PracticePreferences`, `TrendsPreferences` és `Analytics` részeivel); minden tulajdonságnak van `[PromptuariumComment]` megjegyzése a mértékegységével |
 | A `settings.prmt` betöltése és mentése | `Stores/ConfigurationStore.cs`; a beépített alapértékek a `src/settings.prmt`-ben vannak, a saját fájlod ezekre rétegződik |
 | Az élő beállítások | `Services/ConfigurationService.cs` (`IConfigurationService.Current`) |
 | Ellenőrzés | `Services/PracticeSettingsValidator.cs` |
@@ -362,8 +364,8 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 
 | Ablak | View model | Elemzés | Grafikon |
 |---|-----|------|-----|
-| Trends | `TrendsDialogViewModel` | a napi sebességtartomány a view modelben; a hibaarány-tengely skálája a `TrendsTimelineChart.GetPercentScale`-ben (felső határa `UiPreferences.ErrorRateCeilingPercent`); a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
-| Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként; a hibaarány-tengely skálája a `CorrelationScatterChart.GetErrorMax`-ban (felső határa `UiPreferences.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
+| Trends | `TrendsDialogViewModel` | a napi sebességtartomány és a zaj nélküli körök hiányzó SNR-je a view modelben; a hibaarány-tengely skálája a `TrendsTimelineChart.GetPercentScale`-ben (felső határa `UiPreferences.Trends.ErrorRateCeilingPercent`); a megjegyzett görbék és napok a `UiPreferences.Trends`-ben, ezeket bezáráskor a `Presentation/TrendsDialogService.cs` menti, a napokat a `TrendsTimelineChart.GetViewForDays` alkalmazza; a CSV a `Services/PracticeStatisticsCsvExporter.cs`-ben | `Views/Controls/TrendsTimelineChart.cs` |
+| Correlation | `CorrelationDialogViewModel` + fülenként egy `CorrelationTabViewModel` | `Services/CorrelationAnalysisService.cs` (ablak, legkisebb négyzetek, Pearson r, reziduális σ) `CorrelationAxis`-onként; a hibaarány-tengely skálája a `CorrelationScatterChart.GetErrorMax`-ban (felső határa `UiPreferences.Trends.ErrorRateCeilingPercent`) | `Views/Controls/CorrelationScatterChart.cs` |
 | Confusions | `ConfusionsDialogViewModel` | `Services/ConfusionAnalysisService.cs` (felezési idős súlyozás, a *Practice confusions* készlet) | cellarács a `Views/ConfusionsDialog.axaml`-ben, minden cella tooltipje a párt nevezi meg (`ConfusionMatrixCellViewModel.ToolTipText`) |
 
 A grafikonok saját Avalonia vezérlők, amelyek `DrawingContext`-tel rajzolnak; az elemző szolgáltatások a mentett rekordok tiszta függvényei, ezért felület nélkül, unit tesztekkel ellenőrizhetők.

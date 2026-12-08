@@ -31,6 +31,7 @@ public sealed class TrendsDialogViewModel : ViewModelBase
     private bool _showDailyRangeSeries = true;
     private bool _showQsbSeries = true;
     private string _exportStatusText = string.Empty;
+    private double _visibleDays;
 
     public event Action? CloseRequested;
 
@@ -42,6 +43,17 @@ public sealed class TrendsDialogViewModel : ViewModelBase
 
     /// <summary>The highest the chart's error rate axis stretches to, read once when the dialog opens.</summary>
     public double ErrorRateCeilingPercent { get; }
+
+    /// <summary>
+    /// How many calendar days the chart shows, counted back from the newest session; 0 shows
+    /// every session. Starts from the saved preference; the chart updates it as the user zooms
+    /// and pans, and the dialog service saves it when the dialog closes.
+    /// </summary>
+    public double VisibleDays
+    {
+        get => _visibleDays;
+        set => SetProperty(ref _visibleDays, value);
+    }
 
     public bool ShowCharacterSeries
     {
@@ -102,8 +114,18 @@ public sealed class TrendsDialogViewModel : ViewModelBase
         IPracticeStatisticsExporter statisticsExporter,
         ITrendsCsvExportService csvExportService,
         IUiDispatcher uiDispatcher,
-        double errorRateCeilingPercent = UiPreferences.DefaultErrorRateCeilingPercent)
+        TrendsPreferences? preferences = null)
     {
+        preferences ??= new TrendsPreferences();
+        var errorRateCeilingPercent = preferences.ErrorRateCeilingPercent;
+        _visibleDays = preferences.VisibleDays;
+        _showCharacterSeries = preferences.ShowCharacterSpeed;
+        _showAverageSeries = preferences.ShowAverageSpeed;
+        _showDailyRangeSeries = preferences.ShowDailySpeedRange;
+        _showErrorSeries = preferences.ShowErrorRate;
+        _showLimitSeries = preferences.ShowErrorThreshold;
+        _showNoiseSeries = preferences.ShowSnr;
+        _showQsbSeries = preferences.ShowQsbDepth;
         ErrorRateCeilingPercent = errorRateCeilingPercent;
         _statisticsService = statisticsService;
         _statisticsExporter = statisticsExporter;
@@ -119,6 +141,20 @@ public sealed class TrendsDialogViewModel : ViewModelBase
             }
         };
     }
+
+    /// <summary>The chart's state as it is now, to open with next time.</summary>
+    public TrendsPreferences BuildPreferences() => new()
+    {
+        ErrorRateCeilingPercent = ErrorRateCeilingPercent,
+        VisibleDays = VisibleDays,
+        ShowCharacterSpeed = ShowCharacterSeries,
+        ShowAverageSpeed = ShowAverageSeries,
+        ShowDailySpeedRange = ShowDailyRangeSeries,
+        ShowErrorRate = ShowErrorSeries,
+        ShowErrorThreshold = ShowLimitSeries,
+        ShowSnr = ShowNoiseSeries,
+        ShowQsbDepth = ShowQsbSeries,
+    };
 
     private bool CanExportCsv() => _records.Count > 0;
 
@@ -187,7 +223,9 @@ public sealed class TrendsDialogViewModel : ViewModelBase
                 AverageWpm = r.AverageWpm,
                 ErrorRatePercent = r.ErrorRatePercent,
                 ErrorThresholdPercent = r.ErrorThresholdPercent,
-                NoiseLevelDb = r.NoiseLevelDb,
+                // NaN for sessions recorded without noise, so the SNR band breaks there
+                // instead of showing the configured level that was never mixed in.
+                NoiseLevelDb = r.NoiseType == NoiseType.None ? double.NaN : r.NoiseLevelDb,
                 QsbEnabled = r.QsbEnabled,
                 // NaN for sessions recorded without fading, so the QSB line breaks there
                 // instead of drawing a depth that was never applied.

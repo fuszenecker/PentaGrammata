@@ -166,9 +166,9 @@ public sealed partial class UserJourneyScenarios
         Assert.AreEqual(expected, app.Main.FindControl<TextBox>("ReceivedTextBox")!.Text ?? "");
         Assert.AreEqual(30d, app.Main.FindControl<TextBox>("ReceivedTextBox")!.FontSize);
         var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(await File.ReadAllBytesAsync(Path.Combine(app.DirectoryPath, "settings.prmt")), ConfigurationFormat.Options)!;
-        Assert.AreEqual(reveal, persisted.UiPreferences.RevealSentTextAfterPractice);
-        Assert.AreEqual(60d, persisted.UiPreferences.ErrorRateCeilingPercent);
-        Assert.AreEqual(60d, app.Configuration.Current.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual(reveal, persisted.UiPreferences.Practice.RevealSentTextAfterPractice);
+        Assert.AreEqual(60d, persisted.UiPreferences.Trends.ErrorRateCeilingPercent);
+        Assert.AreEqual(60d, app.Configuration.Current.UiPreferences.Trends.ErrorRateCeilingPercent);
     }, c => c.Practice.CustomText = "CQ <ar>");
 
     [TestMethod]
@@ -362,6 +362,73 @@ public sealed partial class UserJourneyScenarios
     });
 
     [TestMethod]
+    public Task UserZoomsTheTrendsAndHidesSeriesAndTheNextOpeningShowsTheSame() => Run(async app =>
+    {
+        var statistics = app.Services.GetRequiredService<IPracticeResultStatisticsService>();
+        var newest = DateTimeOffset.Now;
+        for (var day = 9; day >= 0; day--)
+        {
+            for (var session = 0; session < 2; session++)
+            {
+                await statistics.SaveAsync(new PracticeResultStatisticsRecord
+                {
+                    SessionId = Guid.NewGuid(), RecordedAt = newest.AddDays(-day).AddMinutes(-60 + session * 20),
+                    CharacterWpm = 20, AverageWpm = 12, CharacterCount = 100, ErrorRatePercent = 3, ErrorThresholdPercent = 5,
+                    // Noise only on even days: the sessions of the odd days ran without it.
+                    NoiseType = day % 2 == 0 ? NoiseType.Pink : NoiseType.None, NoiseLevelDb = -15,
+                });
+            }
+        }
+
+        app.Menu("_Trends");
+        var trends = await app.Dialog<TrendsDialog>();
+        var vm = (TrendsDialogViewModel)trends.DataContext!;
+        await ScenarioDesktop.Until(() => vm.Points.Count == 20, "load trends");
+        Assert.AreEqual(0d, vm.VisibleDays, "A fresh profile shows every session.");
+
+        // Sessions without noise have no SNR at all, not the configured level.
+        foreach (var point in vm.Points)
+        {
+            var noisy = (newest.ToLocalTime().Date - point.RecordedAt.ToLocalTime().Date).Days % 2 == 0;
+            Assert.AreEqual(noisy, double.IsFinite(point.NoiseLevelDb));
+        }
+
+        // Ctrl+wheel at the right edge zooms in on the newest sessions; uncheck two series.
+        var chart = ScenarioDesktop.Controls<TrendsTimelineChart>(trends).Single();
+        var rightEdge = chart.TranslatePoint(new Point(chart.Bounds.Width - 2, chart.Bounds.Height / 2), trends)!.Value;
+        trends.MouseMove(rightEdge);
+        for (var i = 0; i < 8; i++) trends.MouseWheel(rightEdge, new Vector(0, 1), RawInputModifiers.Control);
+        var days = vm.VisibleDays;
+        Assert.IsTrue(days is >= 1 and < 10, $"zoomed to {days} days");
+        vm.ShowNoiseSeries = false;
+        vm.ShowLimitSeries = false;
+        ScenarioDesktop.Click(trends, "Close");
+        await ScenarioDesktop.Until(() => !app.ViewModel.OpenTrendsCommand.IsRunning, "close trends");
+        await app.Configuration.FlushAsync();
+
+        var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(await File.ReadAllBytesAsync(Path.Combine(app.DirectoryPath, "settings.prmt")), ConfigurationFormat.Options)!;
+        Assert.AreEqual(days, persisted.UiPreferences.Trends.VisibleDays);
+        Assert.IsFalse(persisted.UiPreferences.Trends.ShowSnr);
+        Assert.IsFalse(persisted.UiPreferences.Trends.ShowErrorThreshold);
+        Assert.IsTrue(persisted.UiPreferences.Trends.ShowAverageSpeed);
+
+        app.Menu("_Trends");
+        trends = await app.Dialog<TrendsDialog>();
+        vm = (TrendsDialogViewModel)trends.DataContext!;
+        await ScenarioDesktop.Until(() => vm.Points.Count == 20, "reload trends");
+        chart = ScenarioDesktop.Controls<TrendsTimelineChart>(trends).Single();
+        Assert.AreEqual(days, chart.VisibleDays);
+        Assert.IsFalse(chart.ShowNoiseSeries);
+        Assert.IsFalse(chart.ShowLimitSeries);
+        Assert.IsTrue(chart.ShowAverageSeries);
+        Assert.IsFalse(ScenarioDesktop.Controls<CheckBox>(trends).Single(c => c.IsChecked == false && c.Content is StackPanel panel
+            && panel.Children.OfType<TextBlock>().Any(t => t.Text == "SNR")).IsChecked ?? true);
+        using var frame = trends.CaptureRenderedFrame();
+        Assert.IsNotNull(frame);
+        ScenarioDesktop.Click(trends, "Close");
+    });
+
+    [TestMethod]
     public Task UserLetsNoiseAndFadingFollowTheirResultsAndCorrelatesThem() => Run(async app =>
     {
         var settings = await Settings(app);
@@ -439,7 +506,7 @@ public sealed partial class UserJourneyScenarios
         Assert.IsNotNull(frame);
         ScenarioDesktop.Click(correlation, "Close");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenCorrelationCommand.IsRunning, "save correlation window");
-        Assert.AreEqual(20d, app.Configuration.Current.Analytics.CorrelationWindowDays);
+        Assert.AreEqual(20d, app.Configuration.Current.UiPreferences.Analytics.CorrelationWindowDays);
         app.Menu("_Confusions");
         var confusions = await app.Dialog<ConfusionsDialog>();
         Assert.IsTrue(ScenarioDesktop.Button(confusions, "Practice confusions").IsEffectivelyEnabled);

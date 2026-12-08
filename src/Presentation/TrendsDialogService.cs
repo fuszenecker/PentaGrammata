@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Avalonia.Controls;
 
+using PentaGrammata.Interfaces;
 using PentaGrammata.Views;
 
 namespace PentaGrammata.Presentation;
@@ -12,9 +13,15 @@ public sealed class TrendsDialogService : ITrendsDialogService
     private readonly IWindowContext _windowContext;
     private readonly IDialogViewModelFactory _viewModelFactory;
     private readonly IWindowSizeService _windowSizeService;
+    private readonly IConfigurationService _configurationService;
 
-    public TrendsDialogService(IWindowContext windowContext, IDialogViewModelFactory viewModelFactory, IWindowSizeService windowSizeService)
+    public TrendsDialogService(
+        IWindowContext windowContext,
+        IDialogViewModelFactory viewModelFactory,
+        IWindowSizeService windowSizeService,
+        IConfigurationService configurationService)
     {
+        _configurationService = configurationService;
         _windowContext = windowContext;
         _viewModelFactory = viewModelFactory;
         _windowSizeService = windowSizeService;
@@ -54,6 +61,10 @@ public sealed class TrendsDialogService : ITrendsDialogService
         {
             dialog.Closing -= closingHandler;
             viewModel.CloseRequested -= dialog.Close;
+
+            // The next opening shows the same series and the same number of days back from the
+            // newest session.
+            _configurationService.SetTrendsPreferences(viewModel.BuildPreferences());
         }
     }
 }

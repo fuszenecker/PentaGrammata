@@ -113,8 +113,8 @@ public partial class MainWindowViewModel : ViewModelBase
         Practice = practice;
 
         RefreshCharacterSets();
-        ReceivedTextFontFamily = _configurationService.Current.UiPreferences.ReceivedTextFontFamily;
-        ReceivedTextFontSize = _configurationService.Current.UiPreferences.ReceivedTextFontSize;
+        ReceivedTextFontFamily = _configurationService.Current.UiPreferences.Practice.ReceivedTextFontFamily;
+        ReceivedTextFontSize = _configurationService.Current.UiPreferences.Practice.ReceivedTextFontSize;
 
         OpenSettingsCommand = new AsyncRelayCommand(OpenSettingsDialogAsync, CanChangePracticeConfiguration);
         OpenUiSettingsCommand = new AsyncRelayCommand(OpenUiSettingsDialogAsync, CanChangePracticeConfiguration);
@@ -190,8 +190,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (newPrefs is null)
             return;
 
-        ReceivedTextFontFamily = newPrefs.ReceivedTextFontFamily;
-        ReceivedTextFontSize = newPrefs.ReceivedTextFontSize;
+        ReceivedTextFontFamily = newPrefs.Practice.ReceivedTextFontFamily;
+        ReceivedTextFontSize = newPrefs.Practice.ReceivedTextFontSize;
         try
         {
             await _configurationService.ApplyUiPreferencesAsync(newPrefs);
@@ -279,8 +279,8 @@ public partial class MainWindowViewModel : ViewModelBase
             RefreshCharacterSets();
             Practice.RefreshFromAppliedSettings();
 
-            // Mirror OpenUiSettingsDialogAsync for the main-window-owned UI preferences.
-            var prefs = _configurationService.Current.UiPreferences;
+            // Mirror OpenUiSettingsDialogAsync for the main-window-owned received-text font.
+            var prefs = _configurationService.Current.UiPreferences.Practice;
             ReceivedTextFontFamily = prefs.ReceivedTextFontFamily;
             ReceivedTextFontSize = prefs.ReceivedTextFontSize;
 
@@ -315,7 +315,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
             RefreshCharacterSets();
             Practice.RefreshFromAppliedSettings();
-            var prefs = _configurationService.Current.UiPreferences;
+            var prefs = _configurationService.Current.UiPreferences.Practice;
             ReceivedTextFontFamily = prefs.ReceivedTextFontFamily;
             ReceivedTextFontSize = prefs.ReceivedTextFontSize;
 

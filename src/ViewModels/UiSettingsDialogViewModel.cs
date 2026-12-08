@@ -9,7 +9,6 @@ namespace PentaGrammata.ViewModels;
 
 public partial class UiSettingsDialogViewModel : ViewModelBase
 {
-    private readonly List<string> _suppressedDialogs;
 
     [ObservableProperty]
     private string receivedTextFontFamily = string.Empty;
@@ -33,14 +32,18 @@ public partial class UiSettingsDialogViewModel : ViewModelBase
 
     public event Action<bool>? CloseRequested;
 
+    // Carries what the dialog does not edit (the suppressed dialogs, the trends chart's
+    // state) through a save unchanged.
+    private readonly UiPreferences _preferences;
+
     public UiSettingsDialogViewModel(UiPreferences prefs, IReadOnlyList<string> availableFonts)
     {
-        _suppressedDialogs = [.. prefs.SuppressedDialogs];
-        ReceivedTextFontFamily = prefs.ReceivedTextFontFamily;
-        ReceivedTextFontSize = prefs.ReceivedTextFontSize;
-        RevealSentTextAfterPractice = prefs.RevealSentTextAfterPractice;
-        RevealSentTextInLowercase = prefs.RevealSentTextInLowercase;
-        ErrorRateCeilingPercent = prefs.ErrorRateCeilingPercent;
+        _preferences = prefs.Clone();
+        ReceivedTextFontFamily = prefs.Practice.ReceivedTextFontFamily;
+        ReceivedTextFontSize = prefs.Practice.ReceivedTextFontSize;
+        RevealSentTextAfterPractice = prefs.Practice.RevealSentTextAfterPractice;
+        RevealSentTextInLowercase = prefs.Practice.RevealSentTextInLowercase;
+        ErrorRateCeilingPercent = _preferences.Trends.ErrorRateCeilingPercent;
 
         AvailableFonts = availableFonts;
 
@@ -48,13 +51,17 @@ public partial class UiSettingsDialogViewModel : ViewModelBase
         CancelCommand = new RelayCommand(() => CloseRequested?.Invoke(false));
     }
 
-    public UiPreferences BuildPreferences() => new UiPreferences
+    public UiPreferences BuildPreferences()
     {
-        SuppressedDialogs = [.. _suppressedDialogs],
-        ReceivedTextFontFamily = ReceivedTextFontFamily,
-        ReceivedTextFontSize = ReceivedTextFontSize,
-        RevealSentTextAfterPractice = RevealSentTextAfterPractice,
-        RevealSentTextInLowercase = RevealSentTextInLowercase,
-        ErrorRateCeilingPercent = Math.Clamp(ErrorRateCeilingPercent, UiPreferences.MinErrorRateCeilingPercent, UiPreferences.MaxErrorRateCeilingPercent),
-    };
+        var preferences = _preferences.Clone();
+        preferences.Practice = new PracticePreferences
+        {
+            ReceivedTextFontFamily = ReceivedTextFontFamily,
+            ReceivedTextFontSize = ReceivedTextFontSize,
+            RevealSentTextAfterPractice = RevealSentTextAfterPractice,
+            RevealSentTextInLowercase = RevealSentTextInLowercase,
+        };
+        preferences.Trends.ErrorRateCeilingPercent = Math.Clamp(ErrorRateCeilingPercent, TrendsPreferences.MinErrorRateCeilingPercent, TrendsPreferences.MaxErrorRateCeilingPercent);
+        return preferences;
+    }
 }

@@ -87,14 +87,14 @@ public sealed class ConfusionsDialogViewModel : ViewModelBase
         _analysisService = analysisService;
         _uiDispatcher = uiDispatcher;
         var configuredHalfLife = Math.Clamp(
-            _configurationService.Current.Analytics.ConfusionsHalfLifeDays,
+            _configurationService.Current.UiPreferences.Analytics.ConfusionsHalfLifeDays,
             MinHalfLifeDays,
             MaxHalfLifeDays);
         _halfLifeDays = configuredHalfLife;
 
         // Persist the clamped value if the configured half-life was out of range, so the
         // on-disk configuration stays consistent with what the user sees.
-        if (configuredHalfLife != _configurationService.Current.Analytics.ConfusionsHalfLifeDays)
+        if (configuredHalfLife != _configurationService.Current.UiPreferences.Analytics.ConfusionsHalfLifeDays)
         {
             _configurationService.SetConfusionsHalfLife(configuredHalfLife);
         }

@@ -52,7 +52,7 @@ public sealed class DocumentationScreenshots
         config.Practice.AutoAdjustSnr = true;
         config.Practice.CustomText = "CQ CQ DE HA5XYZ K\nTNX FER CALL\nUR RST 599 599";
         config.Audio.Noise = new NoiseSettings { Type = NoiseType.Pink, LevelDb = -12, QsbEnabled = true, QsbDepthDb = 10 };
-        config.UiPreferences.RevealSentTextAfterPractice = true;
+        config.UiPreferences.Practice.RevealSentTextAfterPractice = true;
     }
 
     /// <summary>Two weeks of saved sessions, so the analysis windows have something to show.</summary>
@@ -76,7 +76,7 @@ public sealed class DocumentationScreenshots
                     SessionId = Guid.NewGuid(), RecordedAt = at,
                     CharacterWpm = Math.Max(20, speed), AverageWpm = speed, CharacterCount = 100,
                     ErrorCount = (int)Math.Round(error), ErrorRatePercent = error, ErrorThresholdPercent = 10,
-                    NoiseType = NoiseType.Pink, NoiseLevelDb = -snr, NoiseBandwidthHz = 500,
+                    NoiseType = day is 6 or 7 ? NoiseType.None : NoiseType.Pink, NoiseLevelDb = -snr, // two days without noise: the SNR band breaks there NoiseBandwidthHz = 500,
                     QsbEnabled = true, QsbDepthDb = depth, QsbPeriodSeconds = 5,
                     Confusions = Enumerable.Range(0, 3).Select(_ =>
                     {

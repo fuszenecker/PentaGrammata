@@ -67,6 +67,7 @@
                                       ShowNoiseSeries="{Binding ShowNoiseSeries}"
                                       ShowQsbSeries="{Binding ShowQsbSeries}"
                                       ErrorRateCeilingPercent="{Binding ErrorRateCeilingPercent}"
+                                      VisibleDays="{Binding VisibleDays, Mode=TwoWay}"
                                       HorizontalAlignment="Stretch"
                                       VerticalAlignment="Stretch"/>
 

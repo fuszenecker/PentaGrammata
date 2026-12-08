@@ -24,7 +24,7 @@ public sealed class AppConfigurationCloneTests
         Assert.AreEqual(original.Practice.AutoAdjustSnrStepDb, clone.Practice.AutoAdjustSnrStepDb);
         Assert.AreEqual(original.Practice.AutoAdjustQsb, clone.Practice.AutoAdjustQsb);
         Assert.AreEqual(original.Practice.AutoAdjustQsbStepDb, clone.Practice.AutoAdjustQsbStepDb);
-        Assert.AreEqual(original.Analytics.ConfusionsHalfLifeDays, clone.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(original.UiPreferences.Analytics.ConfusionsHalfLifeDays, clone.UiPreferences.Analytics.ConfusionsHalfLifeDays);
         Assert.AreEqual(original.Audio.SampleRate, clone.Audio.SampleRate);
         Assert.AreEqual(original.Audio.Frequency, clone.Audio.Frequency);
         Assert.AreEqual(original.Audio.VolumeDb, clone.Audio.VolumeDb);
@@ -41,11 +41,11 @@ public sealed class AppConfigurationCloneTests
         Assert.AreEqual(original.Audio.Noise.QsbEnabled, clone.Audio.Noise.QsbEnabled);
         Assert.AreEqual(original.Audio.Noise.QsbDepthDb, clone.Audio.Noise.QsbDepthDb);
         Assert.AreEqual(original.Audio.Noise.QsbPeriodSeconds, clone.Audio.Noise.QsbPeriodSeconds);
-        Assert.AreEqual(original.UiPreferences.ReceivedTextFontFamily, clone.UiPreferences.ReceivedTextFontFamily);
-        Assert.AreEqual(original.UiPreferences.ReceivedTextFontSize, clone.UiPreferences.ReceivedTextFontSize);
-        Assert.AreEqual(original.UiPreferences.RevealSentTextAfterPractice, clone.UiPreferences.RevealSentTextAfterPractice);
-        Assert.AreEqual(original.UiPreferences.RevealSentTextInLowercase, clone.UiPreferences.RevealSentTextInLowercase);
-        Assert.AreEqual(original.UiPreferences.ErrorRateCeilingPercent, clone.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual(original.UiPreferences.Practice.ReceivedTextFontFamily, clone.UiPreferences.Practice.ReceivedTextFontFamily);
+        Assert.AreEqual(original.UiPreferences.Practice.ReceivedTextFontSize, clone.UiPreferences.Practice.ReceivedTextFontSize);
+        Assert.AreEqual(original.UiPreferences.Practice.RevealSentTextAfterPractice, clone.UiPreferences.Practice.RevealSentTextAfterPractice);
+        Assert.AreEqual(original.UiPreferences.Practice.RevealSentTextInLowercase, clone.UiPreferences.Practice.RevealSentTextInLowercase);
+        Assert.AreEqual(original.UiPreferences.Trends.ErrorRateCeilingPercent, clone.UiPreferences.Trends.ErrorRateCeilingPercent);
         CollectionAssert.AreEqual(original.UiPreferences.SuppressedDialogs, clone.UiPreferences.SuppressedDialogs);
         CollectionAssert.AreEqual(
             new[] { "Default" },
@@ -61,7 +61,7 @@ public sealed class AppConfigurationCloneTests
         var clone = original.Clone();
 
         Assert.AreNotSame(original.Practice, clone.Practice);
-        Assert.AreNotSame(original.Analytics, clone.Analytics);
+        Assert.AreNotSame(original.UiPreferences.Analytics, clone.UiPreferences.Analytics);
         Assert.AreNotSame(original.Audio, clone.Audio);
         Assert.AreNotSame(original.Audio.Noise, clone.Audio.Noise);
         Assert.AreNotSame(original.UiPreferences, clone.UiPreferences);
@@ -79,31 +79,34 @@ public sealed class AppConfigurationCloneTests
         clone.CharacterSets["Default"] = "CHANGED";
         clone.UiPreferences.SuppressedDialogs.Add("AnotherDialog");
         clone.Practice.CharacterWpm = 99;
-        clone.Analytics.ConfusionsHalfLifeDays = 99;
+        clone.UiPreferences.Analytics.ConfusionsHalfLifeDays = 99;
 
         Assert.HasCount(1, original.CharacterSets);
         Assert.AreEqual("ABCDE", original.CharacterSets["Default"]);
         CollectionAssert.AreEqual(new[] { "ResultsSaved" }, original.UiPreferences.SuppressedDialogs);
         Assert.AreEqual(20, original.Practice.CharacterWpm);
-        Assert.AreEqual(7, original.Analytics.ConfusionsHalfLifeDays);
+        Assert.AreEqual(7, original.UiPreferences.Analytics.ConfusionsHalfLifeDays);
     }
 
     [TestMethod]
-    public void Clone_IncludesUiPreferences()
+    public void Clone_IncludesTheReceivedTextSettingsAndTrends()
     {
         // Regression guard: an earlier hand-written snapshot dropped UiPreferences.
         var original = CreateSample();
-        original.UiPreferences.ReceivedTextFontFamily = "Ubuntu Mono";
-        original.UiPreferences.ReceivedTextFontSize = 42.0;
-        original.UiPreferences.RevealSentTextAfterPractice = false;
-        original.UiPreferences.RevealSentTextInLowercase = false;
+        original.UiPreferences.Practice.ReceivedTextFontFamily = "Ubuntu Mono";
+        original.UiPreferences.Practice.ReceivedTextFontSize = 42.0;
+        original.UiPreferences.Practice.RevealSentTextAfterPractice = false;
+        original.UiPreferences.Practice.RevealSentTextInLowercase = false;
 
         var clone = original.Clone();
 
-        Assert.AreEqual("Ubuntu Mono", clone.UiPreferences.ReceivedTextFontFamily);
-        Assert.AreEqual(42.0, clone.UiPreferences.ReceivedTextFontSize);
-        Assert.IsFalse(clone.UiPreferences.RevealSentTextAfterPractice);
-        Assert.IsFalse(clone.UiPreferences.RevealSentTextInLowercase);
+        Assert.AreEqual("Ubuntu Mono", clone.UiPreferences.Practice.ReceivedTextFontFamily);
+        Assert.AreEqual(42.0, clone.UiPreferences.Practice.ReceivedTextFontSize);
+        Assert.IsFalse(clone.UiPreferences.Practice.RevealSentTextAfterPractice);
+        Assert.IsFalse(clone.UiPreferences.Practice.RevealSentTextInLowercase);
+        Assert.AreNotSame(original.UiPreferences.Practice, clone.UiPreferences.Practice);
+        Assert.AreNotSame(original.UiPreferences.Trends, clone.UiPreferences.Trends);
+        Assert.IsTrue(original.UiPreferences.Trends.ValueEquals(clone.UiPreferences.Trends));
     }
 
     private static AppConfiguration CreateSample()
@@ -124,10 +127,6 @@ public sealed class AppConfigurationCloneTests
                 AutoAdjustSnrStepDb = 2.5,
                 AutoAdjustQsb = true,
                 AutoAdjustQsbStepDb = 3.5,
-            },
-            Analytics = new Analytics
-            {
-                ConfusionsHalfLifeDays = 7,
             },
             Audio = new Audio
             {
@@ -158,11 +157,15 @@ public sealed class AppConfigurationCloneTests
             UiPreferences = new UiPreferences
             {
                 SuppressedDialogs = { "ResultsSaved" },
-                ReceivedTextFontFamily = "Cascadia Mono",
-                ReceivedTextFontSize = 20.0,
-                RevealSentTextAfterPractice = true,
-                RevealSentTextInLowercase = true,
-                ErrorRateCeilingPercent = 40.0,
+                Trends = new TrendsPreferences { ErrorRateCeilingPercent = 40.0, VisibleDays = 7, ShowSnr = false },
+                Analytics = new Analytics { ConfusionsHalfLifeDays = 7 },
+                Practice = new PracticePreferences
+                {
+                    ReceivedTextFontFamily = "Cascadia Mono",
+                    ReceivedTextFontSize = 20.0,
+                    RevealSentTextAfterPractice = true,
+                    RevealSentTextInLowercase = true,
+                },
             },
         };
     }

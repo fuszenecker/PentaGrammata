@@ -93,7 +93,7 @@ public sealed partial class UserJourneyScenarios
         ScenarioDesktop.Click(dialog, "Close");
         await ScenarioDesktop.Until(() => !dialog.IsVisible, "retry closing analysis");
         var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(File.ReadAllBytes(path), ConfigurationFormat.Options)!;
-        Assert.AreEqual(31d, confusions ? persisted.Analytics.ConfusionsHalfLifeDays : persisted.Analytics.CorrelationWindowDays);
+        Assert.AreEqual(31d, confusions ? persisted.UiPreferences.Analytics.ConfusionsHalfLifeDays : persisted.UiPreferences.Analytics.CorrelationWindowDays);
     });
 
     [TestMethod]
@@ -170,7 +170,7 @@ public sealed partial class UserJourneyScenarios
         await app.Configuration.FlushAsync();
 
         var persisted = PromptuariumSerializer.Deserialize<AppConfiguration>(File.ReadAllBytes(Path.Combine(app.DirectoryPath, "settings.prmt")), ConfigurationFormat.Options)!;
-        Assert.AreEqual((double)ceiling, persisted.UiPreferences.ErrorRateCeilingPercent);
+        Assert.AreEqual((double)ceiling, persisted.UiPreferences.Trends.ErrorRateCeilingPercent);
 
         app.Menu("_UI settings");
         dialog = await app.Dialog<UiSettingsDialog>();
