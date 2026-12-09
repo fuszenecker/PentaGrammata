@@ -68,7 +68,7 @@ From top to bottom:
 2. Set the **duration**.
 3. Press **Practice**. Every session starts with `vvv =` so you can tune your ear, then the text follows, and it ends with `<ar>`.
 4. Type what you hear into the box. You can type in lowercase; case does not matter. Separate the groups with spaces; for multi-word items an ordinary space is fine.
-5. When the time is up (or you press **Stop**) the status bar says *Practice completed!*
+5. When the time is up (or you press **Stop**) the status bar says *Practice completed.*
 
 ![Typing the copy during the session](../images/main-window-copied.png)
 

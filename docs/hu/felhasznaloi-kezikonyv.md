@@ -70,7 +70,7 @@ Fentről lefelé:
 2. Állítsd be az **időtartamot** (Practice duration).
 3. Nyomd meg a **Practice** gombot. Minden kör `vvv =` jelekkel kezdődik, hogy ráhangolódhass, utána jön a szöveg, a végén pedig `<ar>`.
 4. Gépeld be, amit hallasz. Kisbetűvel is írhatsz, a kis- és nagybetű nem számít. A csoportokat szóközzel válaszd el; több szóból álló tételeknél is elég a sima szóköz.
-5. Amikor lejár az idő (vagy megnyomod a **Stop** gombot), az állapotsoron megjelenik: *Practice completed!*
+5. Amikor lejár az idő (vagy megnyomod a **Stop** gombot), az állapotsoron megjelenik: *Practice completed.*
 
 ![A vétel begépelése a kör alatt](../images/main-window-copied.png)
 

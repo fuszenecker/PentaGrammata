@@ -140,7 +140,7 @@ public partial class PracticeViewModel : ViewModelBase
         try
         {
             await _practiceController.StartAsync();
-            TimeCounterText = "Practice completed!";
+            TimeCounterText = "Practice completed.";
             TimeCounterStatus = StatusLevel.Success;
             if (_configurationService.Current.UiPreferences.Practice.RevealSentTextAfterPractice
                 && string.IsNullOrEmpty(ReceivedText))

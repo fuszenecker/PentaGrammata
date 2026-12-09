@@ -48,67 +48,43 @@
                 <StackPanel Margin="10" Spacing="5">
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Farnsworth timing with separate character and average WPM"/>
+                        <TextBlock Grid.Column="1" Text="Farnsworth timing with separate character and average speed"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Configurable character sets, including the full Koch/LCWO order"/>
+                        <TextBlock Grid.Column="1" Text="Character sets, including the full Koch/LCWO order"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Practice topics: random groups, EMEA or worldwide callsigns, cities, names, ham abbreviations and Q-codes, your own text (line by line, in order or shuffled), or all of them mixed"/>
+                        <TextBlock Grid.Column="1" Text="Practice topics: random groups, callsigns, cities, names, abbreviations, your own text, or a mix"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Editable topic lists in Settings: callsign patterns (# a digit, a lowercase letter a random letter), cities, names and abbreviations, kept in alphabetical order. A multi-word entry (NEW YORK, QSL VIA BURO) is typed with spaces and checked as one item"/>
+                        <TextBlock Grid.Column="1" Text="Repetition of items as in a real QSO"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Repetition as in a real QSO: each topic sends every item a random number of times in a row, between a minimum and a maximum you set. Callsigns, cities and names come twice by default, abbreviations and the lines of your own text once; random groups are never repeated. You copy each item once: it is checked once"/>
+                        <TextBlock Grid.Column="1" Text="Receiver simulation: noise, filter, AGC and QSB fading"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Adjustable tone, volume, sample rate and session length"/>
+                        <TextBlock Grid.Column="1" Text="Scoring with a sent/received diff and an error threshold"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Receiver simulation: noise, band-pass filter, AGC and audio peak filter"/>
+                        <TextBlock Grid.Column="1" Text="Auto-adjusting speed, signal-to-noise ratio and QSB depth"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Ionospheric QSB (signal fading) with adjustable fade depth and period"/>
+                        <TextBlock Grid.Column="1" Text="Trends, error correlation and confusion analysis, CSV export"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Accuracy scoring with sent/received diff and error threshold; Save result, next to Check result in the main window, saves the session to your statistics, with or without checking the result first"/>
+                        <TextBlock Grid.Column="1" Text="Backup export, import and restore"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Optional auto-adjusting WPM, signal-to-noise ratio and QSB depth, driven by your last saved session or the average of your last N, with a step in dB for SNR and QSB (each available only while noise or QSB is on)"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Performance trends over saved sessions, exportable to CSV; the error rate axis stretches to fit, up to a ceiling you set (default 25 %); SNR only for sessions with noise; the window remembers its series and how many days you zoomed to"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Backup export, import and restore: settings and statistics in a single Promptuarium (.prmt) archive. Settings saved by another major version are kept in the backups folder, and the defaults are used"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Confusion matrix with time-weighted retention (half-life)"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Error rate correlated with speed, signal-to-noise ratio and QSB depth, one tab each, with a linear fit over a rolling window (0 days: today only); the error rate axis stops at the same ceiling as the trends"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="The copy is typed in DM Mono by default, a font bundled with the application, so it looks the same on every system"/>
-                    </Grid>
-                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
-                        <TextBlock Grid.Column="0" Classes="bullet"/>
-                        <TextBlock Grid.Column="1" Text="Dark theme on every system; detailed A4 PDF user guides with pictures in English and Hungarian in the docs folder of the source repository"/>
+                        <TextBlock Grid.Column="1" Text="Bundled DM Mono font, dark theme, English and Hungarian PDF user guides"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
