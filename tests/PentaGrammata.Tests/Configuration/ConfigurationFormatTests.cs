@@ -261,7 +261,7 @@ public sealed class ConfigurationFormatTests
         paths.UserConfigPaths.Returns(new List<string>());
         var ui = new ConfigurationStore(paths, Substitute.For<ILogger<ConfigurationStore>>()).Load().UiPreferences;
 
-        Assert.AreEqual("Cascadia Mono", ui.Practice.ReceivedTextFontFamily);
+        Assert.AreEqual("DM Mono", ui.Practice.ReceivedTextFontFamily);
         Assert.AreEqual(20d, ui.Practice.ReceivedTextFontSize);
         Assert.IsTrue(ui.Practice.RevealSentTextAfterPractice);
         Assert.IsTrue(ui.Practice.RevealSentTextInLowercase);

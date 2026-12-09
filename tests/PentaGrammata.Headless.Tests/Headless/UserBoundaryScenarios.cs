@@ -275,6 +275,17 @@ public sealed partial class UserJourneyScenarios
     }, c => c.Practice.CustomText = sent);
 
     [TestMethod]
+    public Task UserTypesTheCopyInTheBundledDmMonoByDefault() => Run(app =>
+    {
+        var input = app.Main.FindControl<TextBox>("ReceivedTextBox")!;
+        Assert.AreEqual("DM Mono", app.Services.GetRequiredService<IConfigurationService>().Current.UiPreferences.Practice.ReceivedTextFontFamily);
+        Assert.IsTrue(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(input.FontFamily), out var glyphs),
+            "The bundled font loads from the assets, whether or not the system has it.");
+        Assert.AreEqual("DM Mono", glyphs.FamilyName);
+        return Task.CompletedTask;
+    });
+
+    [TestMethod]
     public Task UserMustEnterACopyBeforeCheckingResults() => Run(async app =>
     {
         Assert.IsFalse(ScenarioDesktop.Button(app.Main, "Check result").IsEffectivelyEnabled);

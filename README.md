@@ -99,7 +99,7 @@ The installers are built only by the `Create Installer` workflow (`.github/workf
 | `Topics` | `Names` | ~180 names | First names popular in Europe and ham nicknames |
 | `Topics` | `Abbreviations` | ~100 entries | Ham abbreviations and Q-codes |
 | `Topics` | `Repetitions` | 2–2, 1–1 | How many times each item is sent in a row (`Minimum`–`Maximum`, 1 to 9) per topic: `CallsignsEmea`, `CallsignsGlobal`, `Cities` and `Names` 2–2, `Abbreviations` and `CustomText` (each word) 1–1 |
-| `UiPreferences.Practice` | `ReceivedTextFontFamily` | `Cascadia Mono` | Font family for the received-text box |
+| `UiPreferences.Practice` | `ReceivedTextFontFamily` | `DM Mono` | Font family for the received-text box (DM Mono is bundled with the application, SIL Open Font License 1.1) |
 | `UiPreferences.Practice` | `ReceivedTextFontSize` | `20.0` | Font size for the received-text box (pt) |
 | `UiPreferences.Practice` | `RevealSentTextAfterPractice` | `true` | Show the sent text automatically when the session ends |
 | `UiPreferences.Practice` | `RevealSentTextInLowercase` | `true` | Show the revealed sent text in lowercase |
@@ -200,3 +200,5 @@ installer/nsis/       NSIS installer script
 ## License
 
 See [LICENSE](LICENSE).
+
+The bundled DM Mono font (`src/Assets/Fonts/`) is licensed under the SIL Open Font License 1.1, see [src/Assets/Fonts/OFL.txt](src/Assets/Fonts/OFL.txt).

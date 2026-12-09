@@ -104,6 +104,10 @@
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
                         <TextBlock Grid.Column="0" Classes="bullet"/>
+                        <TextBlock Grid.Column="1" Text="The copy is typed in DM Mono by default, a font bundled with the application, so it looks the same on every system"/>
+                    </Grid>
+                    <Grid Classes="feature" ColumnDefinitions="Auto,*">
+                        <TextBlock Grid.Column="0" Classes="bullet"/>
                         <TextBlock Grid.Column="1" Text="Dark theme on every system; detailed A4 PDF user guides with pictures in English and Hungarian in the docs folder of the source repository"/>
                     </Grid>
                     <Grid Classes="feature" ColumnDefinitions="Auto,*">
@@ -123,6 +127,8 @@
                 <TextBlock Text="{Binding CopyrightText}" TextAlignment="Center"
                            HorizontalAlignment="Center" Foreground="#9aa0a6"/>
                 <TextBlock Text="MIT licensed — see the LICENSE file for details." TextAlignment="Center"
+                           HorizontalAlignment="Center" Foreground="#9aa0a6"/>
+                <TextBlock Text="DM Mono font: SIL Open Font License 1.1." TextAlignment="Center"
                            HorizontalAlignment="Center" Foreground="#9aa0a6"/>
             </StackPanel>
         </Border>

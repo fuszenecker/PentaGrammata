@@ -60,10 +60,7 @@ public sealed class DialogViewModelFactory : IDialogViewModelFactory
 
     public UiSettingsDialogViewModel CreateUiSettings(UiPreferences current)
     {
-        var availableFonts = FontManager.Current.SystemFonts
-            .Select(font => font.Name)
-            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        var availableFonts = BundledFonts.WithSystemFonts(FontManager.Current.SystemFonts.Select(font => font.Name));
         return new UiSettingsDialogViewModel(current, availableFonts);
     }
 

@@ -218,7 +218,7 @@ Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, �
 
 ![Felület-beállítások](../images/ui-settings.png)
 
-- **Received text font** és méret: a vételmező betűtípusa. Fix szélességű betűtípussal egymás alá kerülnek a csoportok; az alapértelmezett Cascadia Mono megkülönbözteti a `0`-t és az `O`-t.
+- **Received text font** és méret: a vételmező betűtípusa. Fix szélességű betűtípussal egymás alá kerülnek a csoportok. Az alapértelmezett a DM Mono, amelyet az alkalmazás magával hoz (SIL Open Font License 1.1 alatt), így minden rendszeren ugyanúgy néz ki, akár telepítve van, akár nem; a lista a rendszer betűtípusaival együtt kínálja.
 - **Reveal sent text after practice:** ha semmit sem gépeltél, a kör végén a vételmezőbe bekerül az elküldött szöveg.
 - **Reveal sent text in lowercase:** a felfedett szöveg kisbetűvel (a prosignok változatlanok maradnak).
 - **Error rate axis ceiling (%):** a Trends és a Correlation grafikonok hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körödig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
@@ -358,6 +358,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 | Ellenőrzés | `Services/PracticeSettingsValidator.cs` |
 | Morze-beállítások dialógus | `Views/MorseSettingsDialog.axaml`, `ViewModels/MorseSettingsDialogViewModel.cs` |
 | Ablakméretek | `Stores/WindowSizeStore.cs` (`windows.prmt`) |
+| Beépített betűtípus (DM Mono) | `Assets/Fonts/` (az `OFL.txt` licencével), `Presentation/BundledFonts.cs`, ezt használja a `Converters/FontFamilyConverter.cs`, és a `Presentation/DialogViewModelFactory.cs` teszi a betűtípus-listába |
 | Export, import, visszaállítás | `Services/UserBackupService.cs`, `Services/BackupArchive.cs` (a PPAK1-LE archívumformátum) |
 
 ### Elemzés

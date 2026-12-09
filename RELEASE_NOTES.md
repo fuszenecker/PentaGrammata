@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.6.1
+
+- **DM Mono for the copy:** the received text box uses DM Mono by default, a monospace font now bundled with the application (SIL Open Font License 1.1), so it is available on every system without installing it. It is also offered in **UI settings › Received text font**. A settings file you have already saved keeps the font it names (Cascadia Mono, the old default): pick DM Mono there to switch.
+
 ## 2.6.0
 
 - **Trends: no SNR without noise:** sessions practised without noise no longer show an SNR on the Trends chart; the green SNR band breaks across them (like the QSB line across sessions without fading), and hovering one says *SNR: off*.

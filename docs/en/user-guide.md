@@ -216,7 +216,7 @@ All three live **in memory only**: the settings are not overwritten, and every s
 
 ![UI settings](../images/ui-settings.png)
 
-- **Received text font** and size: the font of the box you type into. A monospace font keeps the groups aligned; the default, Cascadia Mono, tells `0` and `O` apart.
+- **Received text font** and size: the font of the box you type into. A monospace font keeps the groups aligned. The default is DM Mono, which comes with the application (under the SIL Open Font License 1.1), so it looks the same on every system, installed or not; the list offers it together with your system's fonts.
 - **Reveal sent text after practice:** if you typed nothing, the box is filled with the sent text at the end of the session.
 - **Reveal sent text in lowercase:** the revealed text in lowercase (prosigns stay as they are).
 - **Error rate axis ceiling (%):** the highest the error rate axis of the Trends and the Correlation charts may stretch to, 5 to 100 %, default 25 %. The axis grows in steps of 5 % to fit your worst session and the highest threshold, but stops here; a session above it rides along the top of the chart.
@@ -356,6 +356,7 @@ A session in one sentence: `PracticeController.StartAsync` asks the topic's gene
 | Validation | `Services/PracticeSettingsValidator.cs` |
 | Morse settings dialog | `Views/MorseSettingsDialog.axaml`, `ViewModels/MorseSettingsDialogViewModel.cs` |
 | Window sizes | `Stores/WindowSizeStore.cs` (`windows.prmt`) |
+| Bundled font (DM Mono) | `Assets/Fonts/` (with its `OFL.txt`), `Presentation/BundledFonts.cs`, used by `Converters/FontFamilyConverter.cs` and offered in the font list by `Presentation/DialogViewModelFactory.cs` |
 | Export, import, restore | `Services/UserBackupService.cs`, `Services/BackupArchive.cs` (the PPAK1-LE archive format) |
 
 ### Analysis
