@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.6.3
+
+- **Hungarian user guide in the first person plural:** the Hungarian user guide no longer addresses the reader informally ("ha megnyomod"); it now says "ha megnyomjuk", as Hungarian manuals usually do.
+
 ## 2.6.2
 
 - **Shorter About window:** the About window lists only the major features, in one line each.

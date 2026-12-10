@@ -1,6 +1,6 @@
 # PentaGrammata felhasználói kézikönyv
 
-A PentaGrammata morzevétel-gyakorló program. Hangként küldi a morzejeleket, te begépeled, amit hallasz, a kör végén pedig kiértékeli a vételt, megmutat minden hibát, és megőrzi az eredményeidet, hogy hetekre visszamenőleg követhesd a fejlődésedet.
+A PentaGrammata morzevétel-gyakorló program. Hangként küldi a morzejeleket, mi begépeljük, amit hallunk, a kör végén pedig a program kiértékeli a vételt, megmutat minden hibát, és megőrzi az eredményeinket, hogy hetekre visszamenőleg követhessük a fejlődésünket.
 
 Ez a kézikönyv ablakról ablakra bemutatja a program minden funkcióját, az utolsó fejezete pedig a kód felépítését írja le, így annak is kiindulópont, aki olvasni vagy módosítani szeretné a forráskódot.
 
@@ -12,7 +12,7 @@ Ez a kézikönyv ablakról ablakra bemutatja a program minden funkcióját, az u
 2. [A főablak](#2-a-főablak)
 3. [Egy gyakorlókör lépésről lépésre](#3-egy-gyakorlókör-lépésről-lépésre)
 4. [Az eredmény értelmezése](#4-az-eredmény-értelmezése)
-5. [Mit gyakorolj: témák](#5-mit-gyakorolj-témák)
+5. [Mit gyakoroljunk: témák](#5-mit-gyakoroljunk-témák)
 6. [Morze-beállítások](#6-morze-beállítások)
 7. [Automatikus nehézség (auto-adjust)](#7-automatikus-nehézség-auto-adjust)
 8. [Felület-beállítások](#8-felület-beállítások)
@@ -32,7 +32,7 @@ Minden kiadás telepítői a [GitHub releases oldalon](https://github.com/fuszen
 
 | Rendszer | Fájl | Megjegyzés |
 |------|----------|--------|
-| Windows | `PentaGrammata-<verzió>-win-x64-setup.exe` | Választható, kérsz-e Start menü és asztali parancsikont. |
+| Windows | `PentaGrammata-<verzió>-win-x64-setup.exe` | Telepítéskor választható, kérünk-e Start menü és asztali parancsikont. |
 | Debian, Ubuntu | `pentagrammata_<verzió>_amd64.deb` | A szoftverközpont névvel és MIT licenccel mutatja. |
 | Fedora, openSUSE | `pentagrammata-<verzió>-1.x86_64.rpm` | |
 | macOS (Apple silicon) | `PentaGrammata-<verzió>-osx-arm64.dmg` | A hang a rendszer AudioToolboxán megy, mást nem kell telepíteni. |
@@ -55,33 +55,33 @@ A program mindig sötét témát használ, a rendszer témájától függetlenü
 Fentről lefelé:
 
 - **Menü:** File (export, import, visszaállítás, kilépés), Edit (visszavonás, újra, kivágás, másolás, beillesztés, mindent kijelöl a vételmezőben), Settings (Morse settings, UI settings), Analysis (Trends, Confusions, Correlation), Help (Check updates, About).
-- **Topic:** mit küld a kör: véletlen csoportokat, hívójeleket, városokat, neveket, rövidítéseket, saját szöveget, vagy mindezt keverve (lásd [5. fejezet](#5-mit-gyakorolj-témák)).
+- **Topic:** mit küld a kör: véletlen csoportokat, hívójeleket, városokat, neveket, rövidítéseket, saját szöveget, vagy mindezt keverve (lásd [5. fejezet](#5-mit-gyakoroljunk-témák)).
 - **Character set:** a karakterkészlet, amelyből a véletlen csoportok készülnek. Csak a *Random 5-character groups* és a *Mixed* témánál aktív.
 - **Practice duration:** a kör hossza percben. A saját szöveg (Custom text) témánál nem állítható, mert az mindig a teljes szöveget küldi.
 - **Practice / Stop:** elindítja a kört; a Stop idő előtt befejezi.
-- **You received:** ide gépeled, amit hallasz. A mellette lévő kerek **⋯** gomb a Morze-beállításokat nyitja meg.
+- **You received:** ide gépeljük, amit hallunk. A mellette lévő kerek **⋯** gomb a Morze-beállításokat nyitja meg.
 - **Check result:** kiértékeli a vételt és megnyitja az eredményablakot.
-- **Save result:** kiértékeli a vételt, és az eredményt elmenti a statisztikádba, az eredményablak megnyitása nélkül (lásd lent).
+- **Save result:** kiértékeli a vételt, és az eredményt elmenti a statisztikába, az eredményablak megnyitása nélkül (lásd lent).
 - **Állapotsor:** bal oldalt a visszaszámlálás és a kör állapota; jobb oldalt a **következő** kör sebessége (`Char 20 WPM / Avg 15 WPM`), és ha a zaj vagy a QSB be van kapcsolva, a következő kör jel/zaj viszonya és fadingmélysége (`/ SNR 12 dB / QSB 10 dB`). Auto-adjust mellett ezek minden mentett kör után változnak.
 
 ## 3. Egy gyakorlókör lépésről lépésre
 
-1. Válassz **témát** (Topic), csoportoknál **karakterkészletet** (Character set) is.
-2. Állítsd be az **időtartamot** (Practice duration).
-3. Nyomd meg a **Practice** gombot. Minden kör `vvv =` jelekkel kezdődik, hogy ráhangolódhass, utána jön a szöveg, a végén pedig `<ar>`.
-4. Gépeld be, amit hallasz. Kisbetűvel is írhatsz, a kis- és nagybetű nem számít. A csoportokat szóközzel válaszd el; több szóból álló tételeknél is elég a sima szóköz.
-5. Amikor lejár az idő (vagy megnyomod a **Stop** gombot), az állapotsoron megjelenik: *Practice completed.*
+1. Kiválasztjuk a **témát** (Topic), csoportoknál a **karakterkészletet** (Character set) is.
+2. Beállítjuk az **időtartamot** (Practice duration).
+3. Megnyomjuk a **Practice** gombot. Minden kör `vvv =` jelekkel kezdődik, hogy ráhangolódhassunk, utána jön a szöveg, a végén pedig `<ar>`.
+4. Begépeljük, amit hallunk. Kisbetűvel is írhatunk, a kis- és nagybetű nem számít. A csoportokat szóközzel választjuk el; több szóból álló tételeknél is elég a sima szóköz.
+5. Amikor lejár az idő (vagy megnyomjuk a **Stop** gombot), az állapotsoron megjelenik: *Practice completed.*
 
 ![A vétel begépelése a kör alatt](../images/main-window-copied.png)
 
-6. Ha meg akarod nézni az eredményt, nyomd meg a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)); a **Close** gombbal zárhatod be. Ez a lépés elhagyható.
-7. A Check result melletti **Save result** gombbal mentheted a kört a statisztikádba. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. Az eredményt nem kell előtte megnézned: a Save result kiértékeli a vételt úgy, ahogy éppen áll, és elmenti. Egy kör egyszer menthető; ha mentés után javítod a vételt, az már nem mentődik újra.
+6. Ha meg akarjuk nézni az eredményt, megnyomjuk a **Check result** gombot. Megnyílik az eredményablak ([4. fejezet](#4-az-eredmény-értelmezése)), amelyet a **Close** gombbal zárhatunk be. Ez a lépés elhagyható.
+7. A Check result melletti **Save result** gombbal menthetjük a kört a statisztikába. **Csak a mentett körök számítanak**: ezekből készülnek a trendek, a korreláció, a tévesztési mátrix, és ezek vezérlik az auto-adjustot. Az eredményt nem kell előtte megnéznünk: a Save result kiértékeli a vételt úgy, ahogy éppen áll, és elmenti. Egy kör egyszer menthető; ha mentés után javítunk a vételen, az már nem mentődik újra.
 
 Mentés után az állapotsor azt mutatja, amivel a következő kör megy. Az alábbi képen egy sikeres kör után az auto-adjust 15-ről 16 WPM-re emelte az átlagsebességet, és 12-ről 9 dB-re csökkentette a jel/zaj viszonyt:
 
 ![A főablak mentés után](../images/main-window-after-save.png)
 
-Ha a felület-beállításokban be van kapcsolva a **Reveal sent text after practice**, és nem gépeltél semmit, a kör végén a vételmezőbe bekerül az elküldött szöveg, hogy összevethesd.
+Ha a felület-beállításokban be van kapcsolva a **Reveal sent text after practice**, és nem gépeltünk semmit, a kör végén a vételmezőbe bekerül az elküldött szöveg, hogy összevethessük.
 
 ## 4. Az eredmény értelmezése
 
@@ -90,12 +90,12 @@ Ha a felület-beállításokban be van kapcsolva a **Reveal sent text after prac
 Minden sor egy tétel: egy csoport, egy hívójel, vagy egy teljes, több szóból álló tétel, például `NEW YORK`. Az oszlopok:
 
 - **Sent groups:** amit a program küldött.
-- **Received groups:** amit begépeltél, a küldött tételekhez igazítva.
+- **Received groups:** amit begépeltünk, a küldött tételekhez igazítva.
 - **Differences:** karakterenként:
   - `.` (szürke): helyes;
-  - **arany** betű: itt más karaktert gépeltél; a küldött látszik;
-  - **piros** betű: ezt a küldött karaktert kihagytad;
-  - **zöld** betű: fölösleges karaktert gépeltél, amit nem küldtek.
+  - **arany** betű: itt más karaktert gépeltünk; a küldött látszik;
+  - **piros** betű: ezt a küldött karaktert kihagytuk;
+  - **zöld** betű: fölösleges karaktert gépeltünk, amit nem küldtek.
 
 Alul:
 
@@ -105,9 +105,9 @@ Alul:
 
 A példában az első csoport negyedik karaktere hibásan került be (egy csere, aranyszínnel), az utolsó csoport utolsó két karaktere pedig kimaradt (két törlés, pirossal): 50 jelből 3 hiba, 6 %, ez a 10 %-os küszöb alatt van, tehát a kör sikeres.
 
-Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavisz a főablakba. Menteni a főablak **Save result** gombjával lehet, akár megnézted az eredményt, akár nem.
+Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavisz a főablakba. Menteni a főablak **Save result** gombjával lehet, akár megnéztük az eredményt, akár nem.
 
-## 5. Mit gyakorolj: témák
+## 5. Mit gyakoroljunk: témák
 
 | Téma (Topic) | Mit küld | Alapértelmezett ismétlés |
 |-----|---------|----|
@@ -117,29 +117,29 @@ Az ablak csak megmutatja az eredményt: a **Close** gomb (vagy az Esc) visszavis
 | Cities | Városnevek (némelyik több szóból, pl. `NEW YORK`) | 2× |
 | Names | Keresztnevek | 2× |
 | Abbreviations & Q-codes | Rádióamatőr rövidítések és Q-kódok (`QSL VIA BURO`, `TNX`, `QRZ`) | 1× |
-| Custom text | A saját szöveged, soronként | 1× |
+| Custom text | A saját szövegünk, soronként | 1× |
 | Mixed | Minden tétel véletlen forrásból a fentiek közül | a saját témája szerint |
 
 **Mennyiség:** a szavas témák annyi betűt küldenek, amennyit a beállított időtartam csoportjai küldenének; a saját szöveg mindig teljes egészében elmegy.
 
-**Ismétlés, mint egy valódi QSO-ban:** minden tétel véletlen számú alkalommal hangzik el egymás után, a megadott minimum és maximum között. Te **egyszer** veszed: a `LACI LACI NEW YORK NEW YORK` vétele `LACI NEW YORK`. Az ismétlés a hallást segíti; az ellenőrzés, a felfedett szöveg és az eredmény egyszer mutatja a tételt.
+**Ismétlés, mint egy valódi QSO-ban:** minden tétel véletlen számú alkalommal hangzik el egymás után, a megadott minimum és maximum között. Mi **egyszer** vesszük: a `LACI LACI NEW YORK NEW YORK` vétele `LACI NEW YORK`. Az ismétlés a hallást segíti; az ellenőrzés, a felfedett szöveg és az eredmény egyszer mutatja a tételt.
 
-**Több szóból álló tételek** (`NEW YORK`, `LITTLE JOHN`, `QSL VIA BURO`): egy tételnek számítanak. Sima szóközökkel gépeld be őket; az eredményben egy sorban látszanak, de az értékelés szavanként történik.
+**Több szóból álló tételek** (`NEW YORK`, `LITTLE JOHN`, `QSL VIA BURO`): egy tételnek számítanak. Sima szóközökkel gépeljük be őket; az eredményben egy sorban látszanak, de az értékelés szavanként történik.
 
-A **Practice confusions** gomb (a Confusions ablakban) visszaváltja a témát véletlen csoportokra, egy olyan karakterkészlettel, amely a legtöbbször tévesztett karaktereidből áll ([9. fejezet](#tévesztések-confusions)).
+A **Practice confusions** gomb (a Confusions ablakban) visszaváltja a témát véletlen csoportokra, egy olyan karakterkészlettel, amely a legtöbbször tévesztett karaktereinkből áll ([9. fejezet](#tévesztések-confusions)).
 
 A listák a Morze-beállítások Topics fülén szerkeszthetők.
 
 ## 6. Morze-beállítások
 
-Megnyitás: **Settings › Morse settings** vagy a **⋯** gomb. Semmi sem változik, amíg meg nem nyomod a **Save** gombot; a **Cancel** mindent elvet. A bal alsó sor figyelmeztet, ha a jelenlegi hangbeállítások mellett a hang túllépné a maximális szintet (torzítás); kiírja a csúcsszintet és azt is, hogy a jel mekkora része vágódna le. Ilyenkor csökkentsd a hangerőt vagy növeld a jel/zaj viszonyt.
+Megnyitás: **Settings › Morse settings** vagy a **⋯** gomb. Semmi sem változik, amíg meg nem nyomjuk a **Save** gombot; a **Cancel** mindent elvet. A bal alsó sor figyelmeztet, ha a jelenlegi hangbeállítások mellett a hang túllépné a maximális szintet (torzítás); kiírja a csúcsszintet és azt is, hogy a jel mekkora része vágódna le. Ilyenkor csökkentsük a hangerőt, vagy növeljük a jel/zaj viszonyt.
 
 ### Practice fül
 
 ![Practice fül](../images/settings-practice.png)
 
 - **Character WPM:** milyen gyorsan adja a program az egyes karaktereket (PARIS szabvány szerint).
-- **Average WPM:** az összesített sebesség a szünetekkel együtt. Ha kisebb a karaktersebességnél, a karakterek közé több szünet kerül, miközben maguk a karakterek gyorsak maradnak: ez a **Farnsworth-módszer**, a legjobb módja annak, hogy a karaktereket a hangképükről ismerd fel, és ne a pontokat-vonásokat számold. A **Locked / Unlocked** kapcsológomb összeköti a kettőt.
+- **Average WPM:** az összesített sebesség a szünetekkel együtt. Ha kisebb a karaktersebességnél, a karakterek közé több szünet kerül, miközben maguk a karakterek gyorsak maradnak: ez a **Farnsworth-módszer**, a legjobb módja annak, hogy a karaktereket a hangképükről ismerjük fel, és ne a pontokat-vonásokat számoljuk. A **Locked / Unlocked** kapcsológomb összeköti a kettőt.
 - **Error threshold (%):** a legnagyobb hibaarány, amellyel egy kör még sikeres. Ez dönt az auto-adjustnál is.
 - **Auto-adjust (after each saved session):** lásd [7. fejezet](#7-automatikus-nehézség-auto-adjust).
 
@@ -157,7 +157,7 @@ Városok, nevek, rövidítések: soronként egy bejegyzés; egy bejegyzés több
 
 ![Topics fül: saját szöveg](../images/settings-topics-custom-text.png)
 
-**Custom text (saját szöveg):** minden nem üres sor egy tétel, amely egészében megy el és egészében ismétlődik. A **Shuffle lines** véletlen sorrendben küldi a sorokat. Ha szavakat szeretnél keverni, írj soronként egy szót.
+**Custom text (saját szöveg):** minden nem üres sor egy tétel, amely egészében megy el és egészében ismétlődik. A **Shuffle lines** véletlen sorrendben küldi a sorokat. Ha szavakat szeretnénk keverni, soronként egy szót írjunk.
 
 A listákban mindennek morzejelként elküldhetőnek kell lennie; ami nem az, azt a program mentéskor indoklással visszautasítja.
 
@@ -168,7 +168,7 @@ A listákban mindennek morzejelként elküldhetőnek kell lennie; ami nem az, az
 Soronként egy készlet: `név = karakterek`. A prosignok írásmódja: `<ar>`, `<as>`, `<bk>`, `<bt>`, `<kn>`, `<sk>`. A beépített készletek:
 
 - `Default` (A–Z, 0–9, `/+?=`), `Letters`, `Digits`, `Punctuation`, `Full` (a prosignokkal együtt);
-- a **Koch / LCWO sorozat**, `Koch-LCWO-01-KM`-től `Koch-LCWO-40-…`-ig, az [LCWO](https://lcwo.net) számozása szerint. A 13. szint szándékosan hiányzik, így 39 Koch-készlet van. A klasszikus módszer: az 1. szinttel kezdj a célként kitűzött karaktersebességen, és akkor lépj a következő szintre, amikor 90 %-ot veszel (10 %-os hibaküszöb).
+- a **Koch / LCWO sorozat**, `Koch-LCWO-01-KM`-től `Koch-LCWO-40-…`-ig, az [LCWO](https://lcwo.net) számozása szerint. A 13. szint szándékosan hiányzik, így 39 Koch-készlet van. A klasszikus módszer: az 1. szinttel kezdünk a célként kitűzött karaktersebességen, és akkor lépünk a következő szintre, amikor 90 %-ot veszünk (10 %-os hibaküszöb).
 
 ### Audio fül
 
@@ -194,7 +194,7 @@ A sorrend: a hangot először a QSB halkítja, utána hozzákeveredik a zaj, ezt
 
 ## 7. Automatikus nehézség (auto-adjust)
 
-A Practice fül **Auto-adjust (after each saved session)** csoportjában beállíthatod, hogy a program mindig a képességeid határán tartson.
+A Practice fül **Auto-adjust (after each saved session)** csoportjában beállíthatjuk, hogy a program mindig a képességeink határán tartson.
 
 Minden **mentett** kör után egy döntés születik: **nehezebb** vagy **könnyebb**.
 
@@ -210,7 +210,7 @@ Ez az egy döntés mozgat minden bekapcsolt mennyiséget:
 | Auto-adjust SNR | jel/zaj viszony − lépés (több zaj) | + lépés | **SNR step (dB)**, alapból 3 dB |
 | Auto-adjust QSB depth | fadingmélység + lépés (mélyebb elhalkulás) | − lépés | **QSB step (dB)**, alapból 3 dB |
 
-Az SNR csak bekapcsolt zajnál változik, a QSB-mélység csak bekapcsolt QSB-nél: zajtípus nélkül (**None**) az **Auto-adjust SNR**, QSB nélkül az **Auto-adjust QSB depth** jelölőnégyzet a lépésével együtt szürke. A szürke négyzet megtartja a pipát, és újra érvényes, amint a zajt vagy a QSB-t visszakapcsolod. A szintek a Noise fül tartományain belül maradnak (SNR −20…80 dB, mélység 1…40 dB).
+Az SNR csak bekapcsolt zajnál változik, a QSB-mélység csak bekapcsolt QSB-nél: zajtípus nélkül (**None**) az **Auto-adjust SNR**, QSB nélkül az **Auto-adjust QSB depth** jelölőnégyzet a lépésével együtt szürke. A szürke négyzet megtartja a pipát, és újra érvényes, amint a zajt vagy a QSB-t visszakapcsoljuk. A szintek a Noise fül tartományain belül maradnak (SNR −20…80 dB, mélység 1…40 dB).
 
 Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, és a program minden indításakor (meg a beállítások minden mentésekor) a beállított értékekről indulnak újra. Az állapotsor mindig azt mutatja, amivel a következő kör megy, a mentett statisztika pedig azt rögzíti, ami ténylegesen elhangzott.
 
@@ -219,13 +219,13 @@ Mindhárom **csak a memóriában** él: a beállítások nem íródnak felül, �
 ![Felület-beállítások](../images/ui-settings.png)
 
 - **Received text font** és méret: a vételmező betűtípusa. Fix szélességű betűtípussal egymás alá kerülnek a csoportok. Az alapértelmezett a DM Mono, amelyet az alkalmazás magával hoz (SIL Open Font License 1.1 alatt), így minden rendszeren ugyanúgy néz ki, akár telepítve van, akár nem; a lista a rendszer betűtípusaival együtt kínálja.
-- **Reveal sent text after practice:** ha semmit sem gépeltél, a kör végén a vételmezőbe bekerül az elküldött szöveg.
+- **Reveal sent text after practice:** ha semmit sem gépeltünk, a kör végén a vételmezőbe bekerül az elküldött szöveg.
 - **Reveal sent text in lowercase:** a felfedett szöveg kisbetűvel (a prosignok változatlanok maradnak).
-- **Error rate axis ceiling (%):** a Trends és a Correlation grafikonok hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körödig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
+- **Error rate axis ceiling (%):** a Trends és a Correlation grafikonok hibaarány-tengelyének felső határa, 5 és 100 % között, alapértelmezés 25 %. A tengely 5 %-os lépésekben nyúlik a legrosszabb körig és a legnagyobb küszöbig, de ennél tovább nem; a határ fölötti kör a grafikon tetején fut.
 
 ## 9. Elemzés: trendek, korreláció, tévesztések
 
-Mindhárom ablak a **mentett** köreidből dolgozik.
+Mindhárom ablak a **mentett** körökből dolgozik.
 
 ### Trendek (Trends)
 
@@ -234,16 +234,16 @@ Mindhárom ablak a **mentett** köreidből dolgozik.
 Minden mentett kör egy időtengelyen:
 
 - felső grafikon, bal tengely (WPM): **karaktersebesség**, **átlagsebesség**, és a sávként satírozott **napi sebességtartomány**: minden napra az aznapi **sikeres** körök leglassabb és leggyorsabb átlagsebessége között (azokon a napokon, ahol nem volt sikeres kör, nincs sáv);
-- felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével); a tengely hozzájuk nyúlik, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %);
+- felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével); a tengely hozzájuk nyúlik, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %);
 - alsó sáv: **SNR** és **QSB-mélység**. Mindkettő csak ott látszik, ahol be volt kapcsolva: az SNR-terület megszakad a zaj nélkül gyakorolt köröknél, a QSB-vonal a fading nélküli köröknél (ilyen kör fölé víve az egeret *SNR: off*, illetve *QSB: off* olvasható).
 
-Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, húzással is görgethetsz. Az **Export CSV** minden kört CSV-fájlba ment a saját táblázataidhoz.
+Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, és húzással is görgethetünk. Az **Export CSV** minden kört CSV-fájlba ment, saját táblázatokhoz.
 
-Az ablak **megjegyzi, mit néztél**: bezáráskor eltárolja, mely görbék voltak bekapcsolva, és hány napot mutatott a grafikon a legutóbbi nagyítás vagy görgetés után. Legközelebb ugyanezekkel a görbékkel és ugyanennyi nappal nyílik meg, a legutolsó körödtől visszafelé számolva, így a régi körök nem zavarnak, amíg ki nem nagyítasz hozzájuk. Amíg nem nagyítasz, minden kört mutat.
+Az ablak **megjegyzi, mit néztünk**: bezáráskor eltárolja, mely görbék voltak bekapcsolva, és hány napot mutatott a grafikon a legutóbbi nagyítás vagy görgetés után. Legközelebb ugyanezekkel a görbékkel és ugyanennyi nappal nyílik meg, a legutolsó körtől visszafelé számolva, így a régi körök nem zavarnak, amíg ki nem nagyítunk hozzájuk. Amíg nem nagyítunk, minden kört mutat.
 
 ### Korreláció (Correlation)
 
-Mitől hibázol? A korrelációs ablak három fülön válaszol erre. Mindegyik minden mentett körhöz egy pontot rajzol: a hibaarányt a **sebesség**, a **jel/zaj viszony** (csak a zajos körök) vagy a **QSB-mélység** (csak a QSB-s körök) függvényében.
+Mitől hibázunk? A korrelációs ablak három fülön válaszol erre. Mindegyik minden mentett körhöz egy pontot rajzol: a hibaarányt a **sebesség**, a **jel/zaj viszony** (csak a zajos körök) vagy a **QSB-mélység** (csak a QSB-s körök) függvényében.
 
 ![Korreláció: sebesség](../images/correlation-speed.png)
 
@@ -251,13 +251,13 @@ Mitől hibázol? A korrelációs ablak három fülön válaszol erre. Mindegyik 
 
 ![Korreláció: QSB-mélység](../images/correlation-qsb.png)
 
-Hogyan olvasd:
+Hogyan olvassuk:
 
 - **Analysis window (days):** hány napra visszamenőleg nézze; a **0 csak a mai napot mutatja** (éjféltől). A három fül közös értéke, a program megjegyzi.
-- **Pontok:** a kék pontok a korukkal halványulnak (az ablak legrégebbi köre a leghalványabb); a **mai** körök **sárgák**. Ha egy pont fölé viszed az egeret, látod az időpontját, az értékét és a hibaarányát.
+- **Pontok:** a kék pontok a korukkal halványulnak (az ablak legrégebbi köre a leghalványabb); a **mai** körök **sárgák**. Ha egy pont fölé visszük az egeret, látjuk az időpontját, az értékét és a hibaarányát.
 - **Linear fit** (borostyánszínű egyenes): a hibaarány legkisebb négyzetes egyenese a mennyiség függvényében; a satírozott **±1 σ** sávba esik a körök nagyjából kétharmada.
 - **Error threshold** (piros vonal): a jelenleg beállított hibaküszöb.
-- **Hibaarány-tengely** (függőleges): 5 %-os lépésekben nyúlik a legrosszabb körig és a küszöbig, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %), ahogy a Trends grafikonon; a határ fölötti kör a grafikon tetején ül (fölé víve az egeret a valódi hibaarányát látod).
+- **Hibaarány-tengely** (függőleges): 5 %-os lépésekben nyúlik a legrosszabb körig és a küszöbig, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %), ahogy a Trends grafikonon; a határ fölötti kör a grafikon tetején ül (fölé víve az egeret a valódi hibaaránya látszik).
 - **Összefoglaló** a grafikon alatt: a körök száma, a Pearson-féle korrelációs együttható, **r** (−1…1, szóban is minősítve), az **R²** (az egyenes a szórás mekkora részét magyarázza), és az egyenes egyenlete: például az `error = 17.94 % − 0.702 %/dB` azt jelenti, hogy minden dB-nyi jobb jel/zaj viszony körülbelül 0,7 százalékponttal kevesebb hibát jelent.
 
 Az egyeneshez legalább két kör kell, eltérő értékekkel és eltérő hibaaránnyal; ha ez nincs meg, az összefoglaló megmondja, miért nincs egyenes.
@@ -266,14 +266,14 @@ Az egyeneshez legalább két kör kell, eltérő értékekkel és eltérő hibaa
 
 ![Tévesztések](../images/confusions.png)
 
-Mely karaktereket kevered össze? A sorok a **küldött** karakterek, az oszlopok az, amit helyettük **gépeltél**; a cellában lévő szám azt mutatja, milyen gyakran, a koruk szerint súlyozva. Ha az egeret egy cella fölé viszed, a tooltip kiírja a párt: *B → D* azt jelenti, hogy B-t küldött a program, és D-t írtál. A **Retention half-life (days)** (felezési idő) adja meg, milyen gyorsan halványulnak a régi hibák: egy ennyi napos tévesztés feleannyit számít.
+Mely karaktereket keverjük össze? A sorok a **küldött** karakterek, az oszlopok az, amit helyettük **gépeltünk**; a cellában lévő szám azt mutatja, milyen gyakran, a koruk szerint súlyozva. Ha az egeret egy cella fölé visszük, a tooltip kiírja a párt: *B → D* azt jelenti, hogy B-t küldött a program, és D-t írtunk. A **Retention half-life (days)** (felezési idő) adja meg, milyen gyorsan halványulnak a régi hibák: egy ennyi napos tévesztés feleannyit számít.
 
-A **Practice confusions** a legtöbbször tévesztett karaktereidből készít egy *Practice confusions* nevű karakterkészletet, kiválasztja, és véletlen csoportokra váltja a témát, így a következő kör pontosan ezeket gyakoroltatja.
+A **Practice confusions** a legtöbbször tévesztett karaktereinkből készít egy *Practice confusions* nevű karakterkészletet, kiválasztja, és véletlen csoportokra váltja a témát, így a következő kör pontosan ezeket gyakoroltatja.
 
 ## 10. Mentés: export, import, visszaállítás
 
-- **File › Export:** a beállításaidat és minden mentett körödet egyetlen `.prmt` fájlba menti (`pentagrammata-backup-ÉÉÉÉ-HH-NN.prmt`). Az ablakméretek nem kerülnek bele.
-- **File › Import:** ilyen fájlt tölt be, bármelyik gépen. Ellenőrzi a fájlt, megerősítést kér, aztán **azonnal**, újraindítás nélkül lecseréli a beállításokat és a statisztikát. Mielőtt bármit lecserélne, a jelenlegi adataidat elmenti a profilod `backups` mappájába, és megmondja, hová.
+- **File › Export:** a beállításokat és minden mentett kört egyetlen `.prmt` fájlba ment (`pentagrammata-backup-ÉÉÉÉ-HH-NN.prmt`). Az ablakméretek nem kerülnek bele.
+- **File › Import:** ilyen fájlt tölt be, bármelyik gépen. Ellenőrzi a fájlt, megerősítést kér, aztán **azonnal**, újraindítás nélkül lecseréli a beállításokat és a statisztikát. Mielőtt bármit lecserélne, a jelenlegi adatokat elmenti a profil `backups` mappájába, és megmondja, hová.
 - **File › Restore:** visszahozza a legutóbbi import előtt elmentett adatokat (a lecserélt adatokat pedig egy újabb mentésben megőrzi).
 
 ## 11. Frissítések és a Névjegy ablak
@@ -284,19 +284,19 @@ A **Help › Check updates** megkérdezi a GitHubot, van-e újabb stabil kiadás
 
 ## 12. Egy edzésterv
 
-1. Állítsd a **karaktersebességet** a célodra (20–25 WPM), az **átlagsebességet** jóval alá (10–15 WPM).
-2. Kezdd a **Koch-LCWO-01-KM** készlettel és **10 %-os hibaküszöbbel**.
-3. Gyakorolj 5 perces körökben, és mindegyiket **mentsd**. Ha már megbízhatóan sikeresek, lépj a következő Koch-szintre.
-4. Kapcsold be az **Auto-adjust WPM**-et 3-as ablakkal: az átlagsebesség követni fogja a formádat.
-5. Ha a betűk már biztosan mennek, válts **hívójelekre**, **nevekre** és **rövidítésekre**: ezeket fogod hallani az éterben.
-6. Kapcsold be a **zajt** (Pink, kb. 15 dB SNR) és a **QSB**-t, és hagyd, hogy az **auto-adjust SNR / QSB depth** fokozatosan nehezítse a körülményeket.
-7. Hetente nézd meg a **korrelációs** ablakot: az egyenes meredeksége megmutatja, hogy a sebesség vagy a zaj a gyenge pontod, a **Confusions** ablak pedig azt, mely karaktereket kell gyakorolnod.
+1. A **karaktersebességet** a célunkra állítjuk (20–25 WPM), az **átlagsebességet** jóval alá (10–15 WPM).
+2. A **Koch-LCWO-01-KM** készlettel és **10 %-os hibaküszöbbel** kezdünk.
+3. 5 perces körökben gyakorolunk, és mindegyiket **mentjük**. Ha már megbízhatóan sikeresek, a következő Koch-szintre lépünk.
+4. Bekapcsoljuk az **Auto-adjust WPM**-et 3-as ablakkal: az átlagsebesség követni fogja a formánkat.
+5. Ha a betűk már biztosan mennek, **hívójelekre**, **nevekre** és **rövidítésekre** váltunk: ezeket fogjuk hallani az éterben.
+6. Bekapcsoljuk a **zajt** (Pink, kb. 15 dB SNR) és a **QSB**-t, és hagyjuk, hogy az **auto-adjust SNR / QSB depth** fokozatosan nehezítse a körülményeket.
+7. Hetente megnézzük a **korrelációs** ablakot: az egyenes meredeksége megmutatja, hogy a sebesség vagy a zaj a gyenge pontunk, a **Confusions** ablak pedig azt, mely karaktereket kell gyakorolnunk.
 
 ---
 
 ## 13. A motorháztető alatt: a kód
 
-A PentaGrammata egy .NET 10 / [Avalonia](https://avaloniaui.net) asztali alkalmazás, MVVM mintában írva. Ez a fejezet megmutatja, hogy amit fent láttál, az hol található a forráskódban.
+A PentaGrammata egy .NET 10 / [Avalonia](https://avaloniaui.net) asztali alkalmazás, MVVM mintában írva. Ez a fejezet megmutatja, hogy amit fent láttunk, az hol található a forráskódban.
 
 ### Fordítás és tesztelés
 
@@ -334,7 +334,7 @@ Minden szolgáltatás a `Composition/ServiceCollectionExtensions.cs`-ben van reg
 
 ### A főablaktól az eredményig
 
-| Amit látsz | Hol van |
+| Amit látunk | Hol van |
 |------|--------------|
 | Főablak, menü, állapotsor | `Views/MainWindow.axaml`, `ViewModels/MainWindowViewModel.cs`, `ViewModels/PracticeViewModel.cs` |
 | Practice gomb, visszaszámlálás, Check result, Save result | `PracticeViewModel` → `Services/PracticeController.cs` |
@@ -353,7 +353,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 | Mi | Hol |
 |------|--------------|
 | Beállításosztályok | `Configuration/` (`AppConfiguration`, `Practice`, `Audio`, `NoiseSettings`, `Topics`, `UiPreferences` a `PracticePreferences`, `TrendsPreferences` és `Analytics` részeivel); minden tulajdonságnak van `[PromptuariumComment]` megjegyzése a mértékegységével |
-| A `settings.prmt` betöltése és mentése | `Stores/ConfigurationStore.cs`; a beépített alapértékek a `src/settings.prmt`-ben vannak, a saját fájlod ezekre rétegződik |
+| A `settings.prmt` betöltése és mentése | `Stores/ConfigurationStore.cs`; a beépített alapértékek a `src/settings.prmt`-ben vannak, a felhasználó saját fájlja ezekre rétegződik |
 | Az élő beállítások | `Services/ConfigurationService.cs` (`IConfigurationService.Current`) |
 | Ellenőrzés | `Services/PracticeSettingsValidator.cs` |
 | Morze-beállítások dialógus | `Views/MorseSettingsDialog.axaml`, `ViewModels/MorseSettingsDialogViewModel.cs` |
@@ -371,7 +371,7 @@ Egy kör egy mondatban: a `PracticeController.StartAsync` szöveget kér a téma
 
 A grafikonok saját Avalonia vezérlők, amelyek `DrawingContext`-tel rajzolnak; az elemző szolgáltatások a mentett rekordok tiszta függvényei, ezért felület nélkül, unit tesztekkel ellenőrizhetők.
 
-### Hol olvass tovább
+### Hol olvassunk tovább
 
 - `AGENTS.md` a repó gyökerében: minden funkció pontos szabályai (ez a specifikáció, amit a kód követ).
 - `README.md`: a beállítások teljes táblázata alapértékekkel és mértékegységekkel.
