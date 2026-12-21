@@ -2,6 +2,11 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.7.0
+
+- **.NET 11:** the application now runs on .NET 11. The installers bring their own runtime, so there is nothing else to install.
+- **Updated components:** the user interface library (Avalonia 12.2.2), the .NET runtime libraries (11.0.1) and the settings serializer (Promptuarium.Serializer 8.5.4) are updated to their latest versions. Settings, statistics and backups are unchanged and compatible with earlier 2.x versions.
+
 ## 2.6.3
 
 - **Hungarian user guide in the first person plural:** the Hungarian user guide no longer addresses the reader informally ("ha megnyomod"); it now says "ha megnyomjuk", as Hungarian manuals usually do.
