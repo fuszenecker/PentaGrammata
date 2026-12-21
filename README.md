@@ -1,6 +1,6 @@
 # PentaGrammata
 
-A cross-platform Morse code copying practice application built with .NET 10 and Avalonia UI.
+A cross-platform Morse code copying practice application built with .NET 11 and Avalonia UI.
 
 PentaGrammata plays random five-character groups (or callsigns, cities, names, abbreviations and Q-codes, or your own text) as Morse code audio and lets you type what you hear. After each session it scores your accuracy using Levenshtein distance and shows a side-by-side diff of sent vs. received groups.
 
@@ -38,7 +38,7 @@ Detailed user guides with pictures, each ending with a tour of the source code: 
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 
 ## Building
 

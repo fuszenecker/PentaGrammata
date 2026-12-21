@@ -1,6 +1,6 @@
 # PentaGrammata — Agent Guidelines
 
-Cross-platform Morse code copying practice app built with .NET 10 and Avalonia UI.
+Cross-platform Morse code copying practice app built with .NET 11 and Avalonia UI.
 
 ## Functional Requirements
 
@@ -123,7 +123,7 @@ dotnet test tests/PentaGrammata.Headless.Tests/PentaGrammata.Headless.Tests.cspr
 - Commands must preserve `canExecute` (enable/disable semantics); do not remove `CanExecute` logic.
 - Dependency injection: register everything in `Composition/ServiceCollectionExtensions.cs`; the container is built in `App.axaml.cs` (`Program.cs` holds no DI). Never use `new` for services.
 - Nullable reference types are enabled project-wide — no `null!` suppressions without justification.
-- Target framework: `net10.0`; do not downgrade or add TFM conditions.
+- Target framework: `net11.0`; do not downgrade or add TFM conditions.
 - Avalonia compiled bindings are on by default (`AvaloniaUseCompiledBindingsByDefault`); keep bindings compile-time safe.
 
 ## Packaging

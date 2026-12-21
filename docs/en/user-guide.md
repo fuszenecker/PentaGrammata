@@ -294,7 +294,7 @@ Which characters do you mix up? Rows are the characters **sent**, columns what y
 
 ## 13. Under the hood: the code
 
-PentaGrammata is a .NET 10 / [Avalonia](https://avaloniaui.net) desktop application written in the MVVM pattern. This chapter maps what you have seen above to the source code.
+PentaGrammata is a .NET 11 / [Avalonia](https://avaloniaui.net) desktop application written in the MVVM pattern. This chapter maps what you have seen above to the source code.
 
 ### Building and testing
 

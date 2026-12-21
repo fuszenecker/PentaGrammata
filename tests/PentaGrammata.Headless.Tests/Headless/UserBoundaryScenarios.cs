@@ -326,7 +326,11 @@ public sealed partial class UserJourneyScenarios
         settings = await Settings(app);
         ScenarioDesktop.Tab(settings, ScenarioDesktop.NoiseTab);
         foreach (var prefix in prefixes)
-            Assert.AreEqual(expected[prefix], ScenarioDesktop.Tip<NumericUpDown>(settings, prefix).Value, prefix);
+        {
+            // The settings are doubles. Since .NET 11 a double converts to decimal exactly (0.01 becomes
+            // 0.0100000000000000002...), so compare in the stored type.
+            Assert.AreEqual((double)expected[prefix], (double?)ScenarioDesktop.Tip<NumericUpDown>(settings, prefix).Value, prefix);
+        }
         ScenarioDesktop.Click(settings, "Cancel");
         await ScenarioDesktop.Until(() => !app.ViewModel.OpenSettingsCommand.IsRunning, "close receiver boundary settings");
         await app.Practice("E");

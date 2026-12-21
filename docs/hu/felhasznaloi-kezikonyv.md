@@ -296,7 +296,7 @@ A **Help › Check updates** megkérdezi a GitHubot, van-e újabb stabil kiadás
 
 ## 13. A motorháztető alatt: a kód
 
-A PentaGrammata egy .NET 10 / [Avalonia](https://avaloniaui.net) asztali alkalmazás, MVVM mintában írva. Ez a fejezet megmutatja, hogy amit fent láttunk, az hol található a forráskódban.
+A PentaGrammata egy .NET 11 / [Avalonia](https://avaloniaui.net) asztali alkalmazás, MVVM mintában írva. Ez a fejezet megmutatja, hogy amit fent láttunk, az hol található a forráskódban.
 
 ### Fordítás és tesztelés
 
