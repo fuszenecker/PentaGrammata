@@ -54,7 +54,7 @@ A program mindig sötét témát használ, a rendszer témájától függetlenü
 
 Fentről lefelé:
 
-- **Menü:** File (export, import, visszaállítás, kilépés), Edit (visszavonás, újra, kivágás, másolás, beillesztés, mindent kijelöl a vételmezőben), Settings (Morse settings, UI settings), Analysis (Trends, Confusions, Correlation), Help (Check updates, About).
+- **Menü:** File (export, import, visszaállítás, kilépés), Edit (visszavonás, újra, kivágás, másolás, beillesztés, mindent kijelöl a vételmezőben), Settings (Morse settings, UI settings), Analysis (Trends, Confusions, Correlation), Help (a kézikönyv angolul és magyarul, Check updates, About).
 - **Topic:** mit küld a kör: véletlen csoportokat, hívójeleket, városokat, neveket, rövidítéseket, saját szöveget, vagy mindezt keverve (lásd [5. fejezet](#5-mit-gyakoroljunk-témák)).
 - **Character set:** a karakterkészlet, amelyből a véletlen csoportok készülnek. Csak a *Random 5-character groups* és a *Mixed* témánál aktív.
 - **Practice duration:** a kör hossza percben. A saját szöveg (Custom text) témánál nem állítható, mert az mindig a teljes szöveget küldi.
@@ -277,6 +277,8 @@ A **Practice confusions** a legtöbbször tévesztett karaktereinkből készít 
 - **File › Restore:** visszahozza a legutóbbi import előtt elmentett adatokat (a lecserélt adatokat pedig egy újabb mentésben megőrzi).
 
 ## 11. Frissítések és a Névjegy ablak
+
+A **Help › User guide (English)** és a **Help › Felhasználói kézikönyv (magyar)** ezt a kézikönyvet nyitja meg PDF-ben, a rendszer alapértelmezett PDF-nézegetőjével. A kézikönyvek a programmal együtt települnek, így internetkapcsolat nélkül is elérhetők.
 
 A **Help › Check updates** megkérdezi a GitHubot, van-e újabb stabil kiadás. A **Help › About** megmutatja a verziót, a funkciókat és a licencet:
 

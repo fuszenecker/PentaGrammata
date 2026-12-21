@@ -73,6 +73,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUiSettingsDialogService, UiSettingsDialogService>();
             services.AddSingleton<IPracticeResultWindowService, PracticeResultWindowService>();
             services.AddSingleton<IAboutDialogService, AboutDialogService>();
+            services.AddSingleton<IUserGuideService, UserGuideService>();
             services.AddSingleton<ITrendsDialogService, TrendsDialogService>();
             services.AddSingleton<IConfusionsDialogService, ConfusionsDialogService>();
             services.AddSingleton<ICorrelationDialogService, CorrelationDialogService>();

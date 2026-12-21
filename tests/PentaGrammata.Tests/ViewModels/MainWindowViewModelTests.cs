@@ -120,6 +120,37 @@ public sealed class MainWindowViewModelTests
     }
 
     [TestMethod]
+    [DataRow(UserGuideLanguage.English)]
+    [DataRow(UserGuideLanguage.Hungarian)]
+    public async Task OpenUserGuideCommand_Opened_OpensThatLanguageWithoutDialog(UserGuideLanguage language)
+    {
+        var userGuideService = Substitute.For<IUserGuideService>();
+        userGuideService.OpenAsync(language).Returns(true);
+        var infoDialogService = Substitute.For<IInfoDialogService>();
+        var sut = CreateSut(CreateController(), infoDialogService: infoDialogService, userGuideService: userGuideService);
+
+        await sut.OpenUserGuideCommand.ExecuteAsync(language);
+
+        await userGuideService.Received(1).OpenAsync(language);
+        await infoDialogService.DidNotReceiveWithAnyArgs().ShowInfoAsync(default!, default!);
+    }
+
+    [TestMethod]
+    public async Task OpenUserGuideCommand_NotOpened_TellsWhereTheFileIs()
+    {
+        var userGuideService = Substitute.For<IUserGuideService>();
+        userGuideService.OpenAsync(UserGuideLanguage.Hungarian).Returns(false);
+        userGuideService.GetPath(UserGuideLanguage.Hungarian).Returns("/app/docs/guide.pdf");
+        var infoDialogService = Substitute.For<IInfoDialogService>();
+        var sut = CreateSut(CreateController(), infoDialogService: infoDialogService, userGuideService: userGuideService);
+
+        await sut.OpenUserGuideCommand.ExecuteAsync(UserGuideLanguage.Hungarian);
+
+        await infoDialogService.Received(1).ShowInfoAsync(
+            "User guide", "The user guide could not be opened.\n/app/docs/guide.pdf", detailHeading: "File");
+    }
+
+    [TestMethod]
     public async Task OpenConfusionsAsync_WhenBoundListWritesStaleSelectionBack_KeepsNewlyCreatedSet()
     {
         var practiceController = Substitute.For<IPracticeController>();
@@ -398,7 +429,8 @@ public sealed class MainWindowViewModelTests
         bool revealInLowercase = false,
         IConfigurationService? configService = null,
         IBackupDialogService? backupDialogService = null,
-        IInfoDialogService? infoDialogService = null)
+        IInfoDialogService? infoDialogService = null,
+        IUserGuideService? userGuideService = null)
     {
         configService ??= CreateConfigService(revealSentText, revealInLowercase);
         var practice = new PracticeViewModel(
@@ -418,6 +450,7 @@ public sealed class MainWindowViewModelTests
             Substitute.For<ITrendsDialogService>(),
             confusionsDialogService ?? Substitute.For<IConfusionsDialogService>(),
             Substitute.For<ICorrelationDialogService>(),
+            userGuideService ?? Substitute.For<IUserGuideService>(),
             Substitute.For<IUpdateChecker>(),
             infoDialogService ?? Substitute.For<IInfoDialogService>(),
             backupDialogService ?? Substitute.For<IBackupDialogService>(),

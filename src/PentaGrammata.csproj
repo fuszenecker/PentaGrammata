@@ -25,6 +25,10 @@
     <Content Include="settings.prmt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- The PDF user guides opened from the Help menu (UserGuideService) -->
+    <Content Include="..\docs\pdf\*.pdf" Link="docs\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

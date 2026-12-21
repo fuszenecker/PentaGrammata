@@ -52,7 +52,7 @@ The application always uses its dark theme, whatever the theme of your system.
 
 From top to bottom:
 
-- **Menu:** File (export, import, restore, exit), Edit (undo, redo, cut, copy, paste, select all in the copy box), Settings (Morse settings, UI settings), Analysis (Trends, Confusions, Correlation), Help (Check updates, About).
+- **Menu:** File (export, import, restore, exit), Edit (undo, redo, cut, copy, paste, select all in the copy box), Settings (Morse settings, UI settings), Analysis (Trends, Confusions, Correlation), Help (the user guide in English and Hungarian, Check updates, About).
 - **Topic:** what the session sends: random groups, callsigns, cities, names, abbreviations, your own text, or all of them mixed (see [chapter 5](#5-what-to-practise-topics)).
 - **Character set:** the characters the random groups are drawn from. It is enabled only for the *Random 5-character groups* and *Mixed* topics.
 - **Practice duration:** the length of the session in minutes. Disabled for the custom text topic, which always sends the whole text.
@@ -275,6 +275,8 @@ Which characters do you mix up? Rows are the characters **sent**, columns what y
 - **File › Restore** brings back the data saved before the most recent import (and keeps the data it replaces in another backup).
 
 ## 11. Updates and the About window
+
+**Help › User guide (English)** and **Help › Felhasználói kézikönyv (magyar)** open this guide as a PDF in the default PDF viewer of the system. The guides are installed with the application, so they work without an internet connection.
 
 **Help › Check updates** asks GitHub whether a newer stable release exists. **Help › About** shows the version, the features and the license:
 

@@ -15,7 +15,7 @@ namespace PentaGrammata.ViewModels;
 
 /// <summary>
 /// Shell view model for the main window: owns the menu/dialog orchestration (settings, UI
-/// settings, about, trends, confusions, updates, backup export/import) and the character-set selection shared by the
+/// settings, about, user guides, trends, confusions, updates, backup export/import) and the character-set selection shared by the
 /// combo and the confusions flow. The practice session itself lives on
 /// <see cref="Practice"/>, exposed for the main window's bindings.
 /// </summary>
@@ -29,6 +29,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly ITrendsDialogService _trendsDialogService;
     private readonly IConfusionsDialogService _confusionsDialogService;
     private readonly ICorrelationDialogService _correlationDialogService;
+    private readonly IUserGuideService _userGuideService;
     private readonly IUpdateChecker _updateChecker;
     private readonly IInfoDialogService _infoDialogService;
     private readonly IBackupDialogService _backupDialogService;
@@ -44,6 +45,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public IAsyncRelayCommand OpenSettingsCommand { get; }
     public IAsyncRelayCommand OpenUiSettingsCommand { get; }
     public IAsyncRelayCommand OpenAboutCommand { get; }
+    public IAsyncRelayCommand<UserGuideLanguage> OpenUserGuideCommand { get; }
     public IAsyncRelayCommand OpenTrendsCommand { get; }
     public IAsyncRelayCommand OpenConfusionsCommand { get; }
     public IAsyncRelayCommand OpenCorrelationCommand { get; }
@@ -92,6 +94,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ITrendsDialogService trendsDialogService,
         IConfusionsDialogService confusionsDialogService,
         ICorrelationDialogService correlationDialogService,
+        IUserGuideService userGuideService,
         IUpdateChecker updateChecker,
         IInfoDialogService infoDialogService,
         IBackupDialogService backupDialogService,
@@ -106,6 +109,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _trendsDialogService = trendsDialogService;
         _confusionsDialogService = confusionsDialogService;
         _correlationDialogService = correlationDialogService;
+        _userGuideService = userGuideService;
         _updateChecker = updateChecker;
         _infoDialogService = infoDialogService;
         _backupDialogService = backupDialogService;
@@ -119,6 +123,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OpenSettingsCommand = new AsyncRelayCommand(OpenSettingsDialogAsync, CanChangePracticeConfiguration);
         OpenUiSettingsCommand = new AsyncRelayCommand(OpenUiSettingsDialogAsync, CanChangePracticeConfiguration);
         OpenAboutCommand = new AsyncRelayCommand(OpenAboutAsync);
+        OpenUserGuideCommand = new AsyncRelayCommand<UserGuideLanguage>(OpenUserGuideAsync);
         OpenTrendsCommand = new AsyncRelayCommand(OpenTrendsAsync);
         OpenConfusionsCommand = new AsyncRelayCommand(OpenConfusionsAsync, CanChangePracticeConfiguration);
         OpenCorrelationCommand = new AsyncRelayCommand(OpenCorrelationAsync);
@@ -205,6 +210,17 @@ public partial class MainWindowViewModel : ViewModelBase
     public Task OpenAboutAsync()
     {
         return _aboutDialogService.ShowAboutAsync();
+    }
+
+    public async Task OpenUserGuideAsync(UserGuideLanguage language)
+    {
+        if (!await _userGuideService.OpenAsync(language))
+        {
+            await _infoDialogService.ShowInfoAsync(
+                "User guide",
+                $"The user guide could not be opened.\n{_userGuideService.GetPath(language)}",
+                detailHeading: "File");
+        }
     }
 
     public async Task CheckUpdatesAsync()
