@@ -2,6 +2,10 @@
 
 The notes of every release, the newest first. A section belongs to a version without its BUILD number (`## 2.0.0`): the releases of the same code (2.0.0.0, 2.0.0.1, …) share it. The release workflow puts the section of the tag into the GitHub release, with the downloads, and refuses a tag that has no section. A paragraph or an item is one line: GitHub shows every line break of a release.
 
+## 2.7.2
+
+- **Trends from the keyboard:** in the Trends window the Left and Right arrows pan the chart, Ctrl + Right zooms in and Ctrl + Left zooms out (Cmd instead of Ctrl on macOS). The latest visible session stays in place while zooming.
+
 ## 2.7.1
 
 - **User guide in the Help menu:** **Help › User guide (English)** and **Help › Felhasználói kézikönyv (magyar)** open the guide as a PDF in the default PDF viewer of the system. The guides are installed with the application, so they work without an internet connection.

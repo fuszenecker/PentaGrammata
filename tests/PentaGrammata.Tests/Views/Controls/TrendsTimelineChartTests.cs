@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Avalonia.Input;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using PentaGrammata.Models;
@@ -141,5 +142,54 @@ public sealed class TrendsTimelineChartTests
         Assert.AreEqual(4, TrendsTimelineChart.CountDays(points));
         Assert.AreEqual(1, TrendsTimelineChart.CountDays(points[..2]));
         Assert.AreEqual(0, TrendsTimelineChart.CountDays([]));
+    }
+
+    [TestMethod]
+    [DataRow(KeyModifiers.Control)]
+    [DataRow(KeyModifiers.Meta)]
+    public void HandleKey_CommandArrows_ZoomInToTwoSessionsAndBackOutToAll(KeyModifiers modifiers)
+    {
+        var chart = new TrendsTimelineChart { Items = DailySessions(20, 1) };
+
+        for (var i = 0; i < 50; i++) Assert.IsTrue(chart.HandleKey(Key.Right, modifiers));
+        Assert.IsTrue(chart.VisibleDays is 2 or 3, $"zoomed in to {chart.VisibleDays} days");
+
+        for (var i = 0; i < 50; i++) Assert.IsTrue(chart.HandleKey(Key.Left, modifiers));
+        Assert.AreEqual(20d, chart.VisibleDays);
+    }
+
+    [TestMethod]
+    public void HandleKey_PlainArrowsOnTheUnzoomedChart_KeepShowingEverySession()
+    {
+        var chart = new TrendsTimelineChart { Items = DailySessions(20, 1) };
+
+        Assert.IsTrue(chart.HandleKey(Key.Left, KeyModifiers.None));
+        Assert.IsTrue(chart.HandleKey(Key.Right, KeyModifiers.None));
+
+        Assert.AreEqual(0d, chart.VisibleDays);
+    }
+
+    [TestMethod]
+    [DataRow(Key.Up, KeyModifiers.None)]
+    [DataRow(Key.Enter, KeyModifiers.Control)]
+    [DataRow(Key.Right, KeyModifiers.Shift)]
+    [DataRow(Key.Left, KeyModifiers.Alt)]
+    [DataRow(Key.Right, KeyModifiers.Control | KeyModifiers.Shift)]
+    public void HandleKey_AnythingElse_IsLeftToTheWindow(Key key, KeyModifiers modifiers)
+    {
+        var chart = new TrendsTimelineChart { Items = DailySessions(20, 1), VisibleDays = 5 };
+
+        Assert.IsFalse(chart.HandleKey(key, modifiers));
+        Assert.AreEqual(5d, chart.VisibleDays);
+    }
+
+    [TestMethod]
+    public void HandleKey_WithoutSessions_DoesNothingHarmful()
+    {
+        var chart = new TrendsTimelineChart();
+
+        Assert.IsTrue(chart.HandleKey(Key.Right, KeyModifiers.Control));
+        Assert.IsTrue(chart.HandleKey(Key.Left, KeyModifiers.None));
+        Assert.AreEqual(0d, chart.VisibleDays);
     }
 }

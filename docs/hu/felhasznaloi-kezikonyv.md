@@ -237,7 +237,7 @@ Minden mentett kör egy időtengelyen:
 - felső grafikon, jobb tengely (%): **hibaarány** és **hibaküszöb** (minden kör a saját küszöbével); a tengely hozzájuk nyúlik, legfeljebb a felület-beállítások **Error rate axis ceiling** értékéig (alapértelmezés 25 %);
 - alsó sáv: **SNR** és **QSB-mélység**. Mindkettő csak ott látszik, ahol be volt kapcsolva: az SNR-terület megszakad a zaj nélkül gyakorolt köröknél, a QSB-vonal a fading nélküli köröknél (ilyen kör fölé víve az egeret *SNR: off*, illetve *QSB: off* olvasható).
 
-Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, és húzással is görgethetünk. Az **Export CSV** minden kört CSV-fájlba ment, saját táblázatokhoz.
+Minden görbe kikapcsolható a jelölőnégyzetével. Az egérgörgő görget, a Ctrl + görgő nagyít, és húzással is görgethetünk. Billentyűzetről a bal és a jobb nyíl görget a korábbi, illetve a későbbi körök felé, a Ctrl + jobb nyíl nagyít, a Ctrl + bal nyíl kicsinyít (macOS-en Ctrl helyett Cmd), közben a legkésőbbi látható kör a helyén marad. Az **Export CSV** minden kört CSV-fájlba ment, saját táblázatokhoz.
 
 Az ablak **megjegyzi, mit néztünk**: bezáráskor eltárolja, mely görbék voltak bekapcsolva, és hány napot mutatott a grafikon a legutóbbi nagyítás vagy görgetés után. Legközelebb ugyanezekkel a görbékkel és ugyanennyi nappal nyílik meg, a legutolsó körtől visszafelé számolva, így a régi körök nem zavarnak, amíg ki nem nagyítunk hozzájuk. Amíg nem nagyítunk, minden kört mutat.
 

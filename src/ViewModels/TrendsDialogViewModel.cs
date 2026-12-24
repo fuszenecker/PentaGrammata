@@ -191,7 +191,7 @@ public sealed class TrendsDialogViewModel : ViewModelBase
         ExportCsvCommand.NotifyCanExecuteChanged();
         SummaryText = Points.Count == 0
             ? "No saved results yet."
-            : $"{Points.Count} saved session(s), from {Points[0].RecordedAt:yyyy-MM-dd} to {Points[^1].RecordedAt:yyyy-MM-dd}. Mouse wheel: pan, Ctrl+wheel: zoom, drag: pan.";
+            : $"{Points.Count} saved session(s), from {Points[0].RecordedAt:yyyy-MM-dd} to {Points[^1].RecordedAt:yyyy-MM-dd}. Wheel, drag or ←/→: pan, Ctrl+wheel or Ctrl+←/→: zoom.";
         });
     }
 

@@ -57,7 +57,8 @@
             </CheckBox>
         </WrapPanel>
 
-        <controls:TrendsTimelineChart Grid.Row="1"
+        <controls:TrendsTimelineChart x:Name="Chart"
+                                      Grid.Row="1"
                                       Items="{Binding Points}"
                                       ShowCharacterSeries="{Binding ShowCharacterSeries}"
                                       ShowAverageSeries="{Binding ShowAverageSeries}"

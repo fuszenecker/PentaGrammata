@@ -400,6 +400,37 @@ public sealed partial class UserJourneyScenarios
         for (var i = 0; i < 8; i++) trends.MouseWheel(rightEdge, new Vector(0, 1), RawInputModifiers.Control);
         var days = vm.VisibleDays;
         Assert.IsTrue(days is >= 1 and < 10, $"zoomed to {days} days");
+
+        // The keyboard does the same wherever the focus is, here on a checkbox: Ctrl+Left zooms
+        // out to everything, Ctrl+Right zooms in on the newest sessions, the arrows pan.
+        void Press(Key key, PhysicalKey physical, RawInputModifiers modifiers, int times)
+        {
+            for (var i = 0; i < times; i++) trends.KeyPress(key, modifiers, physical, null);
+        }
+
+        byte[] Frame()
+        {
+            using var image = trends.CaptureRenderedFrame();
+            using var stream = new MemoryStream();
+            image!.Save(stream);
+            return stream.ToArray();
+        }
+
+        ScenarioDesktop.Controls<CheckBox>(trends).First().Focus();
+        trends.MouseMove(new Point(1, 1));
+        Press(Key.Left, PhysicalKey.ArrowLeft, RawInputModifiers.Control, 30);
+        var allDays = vm.VisibleDays;
+        Assert.IsGreaterThan(days, allDays);
+        Press(Key.Right, PhysicalKey.ArrowRight, RawInputModifiers.Control, 8);
+        Assert.IsLessThan(allDays, vm.VisibleDays);
+        var newestView = Frame();
+        Press(Key.Right, PhysicalKey.ArrowRight, RawInputModifiers.None, 1);
+        CollectionAssert.AreEqual(newestView, Frame(), "Zooming in must keep the newest session at the right edge.");
+        Press(Key.Left, PhysicalKey.ArrowLeft, RawInputModifiers.None, 3);
+        CollectionAssert.AreNotEqual(newestView, Frame(), "Left must pan to earlier sessions.");
+        Press(Key.Right, PhysicalKey.ArrowRight, RawInputModifiers.None, 10);
+        CollectionAssert.AreEqual(newestView, Frame(), "Right must pan back to the newest session.");
+        days = vm.VisibleDays;
         vm.ShowNoiseSeries = false;
         vm.ShowLimitSeries = false;
         ScenarioDesktop.Click(trends, "Close");

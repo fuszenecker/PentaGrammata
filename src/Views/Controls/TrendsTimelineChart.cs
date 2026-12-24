@@ -237,29 +237,66 @@ public sealed class TrendsTimelineChart : Control
         // touchpad's fast wheel bursts from zooming by accident.
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
-            var zoomFactor = delta > 0 ? 0.85 : 1.15;
-            var oldSpan = _viewSpan;
-
-            // Don't allow zooming in past two visible samples: a narrower window can fall
-            // between sparse sessions and select no points, which used to blank the chart.
-            var count = Items?.Count ?? 0;
-            var minSpan = count > 2 ? Math.Min(1.0, 2.0 / count) : 1.0;
-            var newSpan = Math.Clamp(_viewSpan * zoomFactor, minSpan, 1.0);
             var cursorX = e.GetPosition(this).X;
-            var ratio = Bounds.Width > 0 ? Math.Clamp(cursorX / Bounds.Width, 0, 1) : 0.5;
-
-            var pivot = _viewStart + oldSpan * ratio;
-            _viewSpan = newSpan;
-            _viewStart = Math.Clamp(pivot - _viewSpan * ratio, 0, 1 - _viewSpan);
+            Zoom(delta > 0, Bounds.Width > 0 ? Math.Clamp(cursorX / Bounds.Width, 0, 1) : 0.5);
         }
         else
         {
-            // Pan by a fraction of the visible span so the step feels the same at any zoom.
             // Wheel up scrolls toward earlier sessions, wheel down toward later ones.
-            var panStep = _viewSpan * 0.15 * (delta > 0 ? -1 : 1);
-            _viewStart = Math.Clamp(_viewStart + panStep, 0, 1 - _viewSpan);
+            Pan(later: delta < 0);
+        }
+    }
+
+    /// <summary>
+    /// Pans (Left, Right) or zooms (Ctrl + Right in, Ctrl + Left out; Cmd works too, because
+    /// macOS keeps Ctrl + arrows for itself) by the same steps as the wheel. The dialog calls
+    /// it for the keys pressed anywhere in the window. Returns whether the key was one of these.
+    /// </summary>
+    internal bool HandleKey(Key key, KeyModifiers modifiers)
+    {
+        if (key is not (Key.Left or Key.Right))
+        {
+            return false;
         }
 
+        switch (modifiers)
+        {
+            case KeyModifiers.None:
+                Pan(later: key == Key.Right);
+                return true;
+            case KeyModifiers.Control or KeyModifiers.Meta:
+                // There is no cursor to anchor to: the latest visible session stays in place,
+                // so zooming in from the full view closes in on the newest work.
+                Zoom(zoomIn: key == Key.Right, anchor: 1);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// Zooms by one step, keeping the point at <paramref name="anchor"/> (0 the left edge of
+    /// the view, 1 the right one) in place.
+    /// </summary>
+    private void Zoom(bool zoomIn, double anchor)
+    {
+        // Don't allow zooming in past two visible samples: a narrower window can fall
+        // between sparse sessions and select no points, which used to blank the chart.
+        var count = Items?.Count ?? 0;
+        var minSpan = count > 2 ? Math.Min(1.0, 2.0 / count) : 1.0;
+        var pivot = _viewStart + _viewSpan * anchor;
+        _viewSpan = Math.Clamp(_viewSpan * (zoomIn ? 0.85 : 1.15), minSpan, 1.0);
+        _viewStart = Math.Clamp(pivot - _viewSpan * anchor, 0, 1 - _viewSpan);
+        ReportVisibleDays();
+        InvalidateVisual();
+    }
+
+    /// <summary>
+    /// Pans by a fraction of the visible span, so the step feels the same at any zoom.
+    /// </summary>
+    private void Pan(bool later)
+    {
+        _viewStart = Math.Clamp(_viewStart + _viewSpan * 0.15 * (later ? 1 : -1), 0, 1 - _viewSpan);
         ReportVisibleDays();
         InvalidateVisual();
     }

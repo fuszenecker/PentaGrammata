@@ -235,7 +235,7 @@ Every saved session on a time axis:
 - top chart, right axis (%): **error rate** and **error threshold** (each session's own threshold); the axis stretches to fit them, up to the **Error rate axis ceiling** of the UI settings (default 25 %);
 - bottom strip: **SNR** and **QSB depth**. Both show only where they were on: the SNR area breaks across sessions practised without noise, the QSB line across sessions without fading (hovering such a session says *SNR: off* or *QSB: off*).
 
-Each series can be switched off with its checkbox. The mouse wheel pans, Ctrl + wheel zooms, dragging pans. **Export CSV** saves every session to a CSV file for your own spreadsheets.
+Each series can be switched off with its checkbox. The mouse wheel pans, Ctrl + wheel zooms, dragging pans. From the keyboard, the Left and Right arrows pan towards the earlier and the later sessions, Ctrl + Right zooms in and Ctrl + Left zooms out (Cmd instead of Ctrl on macOS), keeping the latest visible session in place. **Export CSV** saves every session to a CSV file for your own spreadsheets.
 
 The window **remembers what you looked at**: when you close it, it keeps which series were on and how many days the chart showed after your last zoom or pan. The next time it opens with the same series and the same number of days, counted back from your newest session, so old sessions stay out of the way until you zoom out to them. Until you zoom in, it shows every session.
 
